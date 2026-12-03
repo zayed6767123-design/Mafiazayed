@@ -20,12 +20,17 @@ jobs:
     - name: Set up Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.22.2' # تم ترقية النسخة هنا عشان الخطوط تشتغل
+        flutter-version: '3.19.0'
         channel: 'stable'
         
     - name: Generate Android Scaffolding
       working-directory: ./mobile
       run: flutter create . --project-name mafia_game --platforms android
+
+    # الخطوة دي بتضيف تصريح الإنترنت أوتوماتيك قبل البناء
+    - name: Add Internet Permission
+      working-directory: ./mobile
+      run: sed -i '/<application>/i \    <uses-permission android:name="android.permission.INTERNET"/>' android/app/src/main/AndroidManifest.xml
       
     - name: Install dependencies
       working-directory: ./mobile
