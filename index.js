@@ -12,10 +12,9 @@ const app = express();
 const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: { origin: "*" } });
 
-// السطر ده هو اللي بيخلي السيرفر يعرض ملفات الـ public (الـ HTML واللوجو)
 app.use(express.static(path.join(__dirname, 'public')));
 
-// السطر ده بيجبر السيرفر يعرض صفحة اللعبة أول ما تفتح الرابط
+// السطر ده هو اللي بيحل مشكلة Cannot GET /
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
