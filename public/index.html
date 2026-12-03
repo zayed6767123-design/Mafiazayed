@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>المافيا | Zayed</title>
     
-    <!-- خط Almarai الحاد والنظيف -->
-    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="/socket.io/socket.io.js"></script>
     
@@ -24,6 +23,8 @@
         
         body { 
             background-color: var(--bg-color); 
+            /* تدرج خفيف في الخلفية يدي إحساس سينمائي */
+            background-image: radial-gradient(circle at top, #1f1f1f 0%, #000000 80%);
             color: var(--text-primary); 
             margin: 0; padding: 20px; 
             display: flex; flex-direction: column; align-items: center; justify-content: center; 
@@ -35,36 +36,38 @@
             display: flex; flex-direction: column; align-items: center;
         }
         
-        /* اللوجو في أعلى الشاشة بدون ما يغطيها */
+        /* اللوجو */
         .top-logo { 
-            width: 120px; height: 120px; object-fit: contain; margin-bottom: 10px; 
+            width: 130px; height: 130px; object-fit: contain; margin-bottom: 15px; 
+            /* إضاءة خلفية بسيطة للوجو */
+            filter: drop-shadow(0 0 20px rgba(255, 201, 40, 0.15));
         }
         
         h1 { 
             color: var(--btn-important); 
-            font-size: 32px; margin: 0 0 5px 0; font-weight: 700; 
+            font-size: 34px; margin: 0 0 5px 0; font-weight: 800; 
+            letter-spacing: 1px;
         }
         
         .subtitle { 
             color: var(--text-secondary); 
-            font-size: 14px; margin-bottom: 30px; 
+            font-size: 14px; margin-bottom: 25px; letter-spacing: 3px;
         }
 
-        /* شريط الحالة */
         .status-bar { 
-            font-size: 12px; font-weight: 700; 
-            color: #f44336; margin-bottom: 20px; 
-            display: flex; align-items: center; gap: 5px;
+            font-size: 13px; font-weight: 700; 
+            color: #f44336; margin-bottom: 25px; 
+            display: flex; align-items: center; gap: 6px;
         }
         .status-bar.connected { color: #4CAF50; }
-        .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: currentColor; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: currentColor; box-shadow: 0 0 8px currentColor; }
 
-        /* كارت الإدخال */
+        /* الكارت الفحمي */
         .card { 
             background-color: var(--card-bg); 
             width: 100%; padding: 25px 20px; 
-            border-radius: 8px; border: 1px solid #222;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 12px; border: 1px solid #2a2a2a;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
             margin-bottom: 20px;
         }
         
@@ -72,29 +75,39 @@
             width: 100%; padding: 15px; margin-bottom: 15px; 
             background: #0a0a0a; 
             border: 1px solid #333; 
-            border-radius: 4px; color: var(--text-primary); 
+            border-radius: 6px; color: var(--text-primary); 
             font-size: 16px; text-align: right; transition: 0.2s;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
         }
         input:focus { outline: none; border-color: var(--btn-important); }
         input::placeholder { color: var(--text-secondary); font-size: 14px; }
         
-        /* الأزرار */
         button { 
-            width: 100%; padding: 15px; margin-bottom: 10px; 
-            border: none; border-radius: 4px; 
-            font-size: 16px; font-weight: 700; 
+            width: 100%; padding: 16px; margin-bottom: 10px; 
+            border: none; border-radius: 6px; 
+            font-size: 17px; font-weight: 800; 
             cursor: pointer; transition: 0.2s; 
             display: flex; align-items: center; justify-content: center; gap: 8px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
         }
-        button:active { transform: scale(0.98); }
+        button:active { transform: scale(0.97); }
         
-        .btn-primary { background-color: var(--btn-primary); color: var(--text-primary); }
-        .btn-important { background-color: var(--btn-important); color: #000000; }
-        .btn-start { background-color: #2E7D32; color: var(--text-primary); }
+        /* أزرار بظلال فخمة */
+        .btn-primary { 
+            background-color: var(--btn-primary); color: var(--text-primary); 
+            box-shadow: 0 4px 15px rgba(144, 0, 47, 0.4); 
+        }
+        .btn-important { 
+            background-color: var(--btn-important); color: #000000; 
+            box-shadow: 0 4px 15px rgba(255, 201, 40, 0.3); 
+        }
+        .btn-start { 
+            background-color: #2E7D32; color: var(--text-primary); 
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.4);
+        }
 
-        /* فاصل */
         .divider { 
-            display: flex; align-items: center; margin: 15px 0; 
+            display: flex; align-items: center; margin: 18px 0; 
             color: var(--text-secondary); font-size: 14px;
         }
         .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #333; }
@@ -103,36 +116,30 @@
 
         .hidden { display: none !important; }
 
-        /* اللوبي */
-        .room-code-display {
-            font-size: 18px; color: var(--text-secondary); margin-bottom: 15px;
-        }
-        .room-code-display span {
-            color: var(--btn-important); font-weight: 700; font-size: 24px; letter-spacing: 2px;
-        }
+        .room-code-display { font-size: 18px; color: var(--text-secondary); margin-bottom: 15px; text-align: center; }
+        .room-code-display span { color: var(--btn-important); font-weight: 800; font-size: 28px; letter-spacing: 3px; display: block; margin-top: 5px;}
+        
         .players-list { margin-top: 10px; max-height: 250px; overflow-y: auto; }
         .player-item { 
             background: #222; padding: 12px 15px; margin-bottom: 8px; 
-            border-radius: 4px; border-right: 3px solid var(--btn-important); 
-            display: flex; align-items: center; gap: 10px; font-size: 15px;
+            border-radius: 6px; border-right: 4px solid var(--btn-important); 
+            display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700;
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <!-- اللوجو فوق مباشرة -->
-        <img src="/logo.png" alt="Mafia Logo" class="top-logo">
+        <!-- اللوجو فوق -->
+        <img src="/logo.png" alt="Mafia Logo" class="top-logo" onerror="this.style.display='none'">
         <h1>المافيا</h1>
         <div class="subtitle">ZAYED</div>
 
-        <!-- شريط الحالة -->
         <div id="status-bar" class="status-bar">
             <div class="status-dot"></div>
             <span>جاري الاتصال...</span>
         </div>
         
-        <!-- شاشة الدخول -->
         <div id="login-screen" style="width: 100%;">
             <div class="card">
                 <input type="text" id="nameInput" placeholder="اسمك">
@@ -149,7 +156,6 @@
             </div>
         </div>
 
-        <!-- شاشة اللوبي -->
         <div id="lobby-screen" class="hidden" style="width: 100%;">
             <div class="card">
                 <div class="room-code-display">كود الغرفة: <span id="roomCode"></span></div>
@@ -160,12 +166,11 @@
             </div>
         </div>
 
-        <!-- شاشة اللعبة -->
         <div id="game-screen" class="hidden" style="width: 100%;">
             <div class="card" style="text-align: center;">
-                <h2 id="gamePhase" style="color: var(--btn-important); margin-top: 0;">الليل</h2>
+                <h2 id="gamePhase" style="color: var(--btn-important); margin-top: 0; font-size: 26px;">الليل</h2>
                 <h3 id="gameTimer" style="color: var(--text-primary); font-size: 18px;">45 ثانية</h3>
-                <p id="gameRole" style="color: var(--btn-primary); font-size: 20px; font-weight: bold; margin: 20px 0;"></p>
+                <p id="gameRole" style="color: var(--btn-primary); font-size: 22px; font-weight: 800; margin: 20px 0;"></p>
                 <p id="gameMessage" style="color: var(--text-secondary); font-size: 15px;"></p>
             </div>
         </div>
