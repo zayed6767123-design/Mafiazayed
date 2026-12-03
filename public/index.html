@@ -4,12 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>المافيا | Zayed</title>
+    
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="/socket.io/socket.io.js"></script>
+    
     <style>
         :root { --bg-color: #000000; --card-bg: #171717; --btn-primary: #90002F; --btn-important: #FFC928; --text-primary: #FFFFFF; --text-secondary: #A6A6A6; }
+        
         * { box-sizing: border-box; font-family: 'Almarai', sans-serif; -webkit-tap-highlight-color: transparent; outline: none; }
+        
         body { background-color: var(--bg-color); background-image: radial-gradient(circle at 50% 80%, #2a000e 0%, #000000 60%); color: var(--text-primary); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; position: relative; }
         
         .top-bar { position: absolute; top: 15px; width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
@@ -75,18 +79,30 @@
         .game-role-box h3 { margin: 0; color: var(--btn-important); font-size: 22px; }
         .action-prompt { font-size: 16px; color: var(--text-secondary); margin-bottom: 10px; text-align: center; }
         
-        /* زر السناب في آخر الشاشة */
         .snap-btn { position: fixed; bottom: 25px; background: #FFFC00; color: #000; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(255, 252, 0, 0.4); border: none; z-index: 10; }
         .snap-btn:active { transform: scale(0.9); }
 
+        .snap-link { display: inline-block; font-size: 28px; color: var(--btn-important); font-weight: 800; margin: 20px 0; text-decoration: none; border-bottom: 2px dashed var(--btn-important); padding-bottom: 5px; transition: 0.3s; }
+        .snap-link:active { color: #fff; border-bottom-color: #fff; transform: scale(0.95); }
+
         .toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: var(--card-bg); color: var(--text-primary); padding: 15px 30px; border-radius: 8px; border: 1px solid var(--btn-important); box-shadow: 0 10px 30px rgba(0,0,0,0.8); font-weight: 700; font-size: 16px; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 9999; text-align: center; width: 80%; max-width: 300px; }
-        .toast.show { bottom: 90px; } /* رفعناها عشان متغطيش زر السناب */
+        .toast.show { bottom: 90px; }
         .toast.error { border-color: #f44336; color: #f44336; }
 
         .reveal-card { text-align: center; border: 2px solid var(--btn-important); background: linear-gradient(145deg, #171717, #0a0a0a); }
         .reveal-icon { font-size: 80px; margin-bottom: 20px; }
         .reveal-title { font-size: 32px; font-weight: 800; margin-bottom: 15px; }
         .reveal-desc { font-size: 16px; color: #ccc; line-height: 1.6; margin-bottom: 25px; }
+        
+        /* ستايل عداد اللاعبين */
+        #player-status {
+            text-align: center;
+            font-size: 15px;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+        }
     </style>
 </head>
 <body>
@@ -99,7 +115,6 @@
         <div class="icon-btn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></div>
     </div>
 
-    <!-- زر السناب -->
     <button class="snap-btn" onclick="toggleModal('snap-modal')"><i class="fa-brands fa-snapchat"></i></button>
 
     <div id="sleep-overlay" class="sleep-overlay hidden">
@@ -128,6 +143,10 @@
             <div class="card">
                 <div class="room-code-display">كود الغرفة: <span id="roomCode"></span></div>
                 <div id="players" class="players-list"></div>
+                
+                <!-- عداد اللاعبين هنا -->
+                <div id="player-status">تحتاج 4 لاعبين للبدء</div>
+                
                 <button id="startBtn" class="btn-start hidden" onclick="startGame()" style="margin-top: 15px;"><i class="fa-solid fa-play"></i> ابدأ اللعبة</button>
             </div>
         </div>
@@ -158,18 +177,16 @@
         </div>
     </div>
 
-    <!-- نافذة السناب -->
     <div id="snap-modal" class="modal">
         <div class="modal-content" style="text-align: center;">
             <i class="fa-brands fa-snapchat" style="font-size: 60px; color: #FFFC00; margin-bottom: 15px;"></i>
-            <h2>حسابي على سناب شات</h2>
-            <div style="font-size: 28px; color: var(--btn-important); font-weight: 800; margin: 20px 0;" id="snap-handle">t67i9l</div>
-            <button class="btn-important" onclick="copySnap()"><i class="fa-solid fa-copy"></i> نسخ الحساب</button>
+            <h2>تواصل مع المطور</h2>
+            <p style="color: #ccc; font-size: 15px; margin-bottom: 15px;">إذا عندك اقتراحات أو أي ملاحظات، تقدر تتواصل معي مباشرة على السناب شات.</p>
+            <a href="https://www.snapchat.com/add/t67i9l" target="_blank" class="snap-link">t67i9l</a>
             <button class="close-modal" onclick="toggleModal('snap-modal')">إغلاق</button>
         </div>
     </div>
 
-    <!-- نافذة كشف الدور -->
     <div id="role-reveal" class="modal">
         <div class="modal-content reveal-card">
             <div id="reveal-icon" class="reveal-icon fa-solid fa-user-secret"></div>
@@ -256,11 +273,6 @@
             playSound('click');
         }
 
-        function copySnap() {
-            navigator.clipboard.writeText("t67i9l");
-            showToast("تم نسخ حساب السناب بنجاح!", false);
-        }
-
         document.body.addEventListener('click', initAudio, { once: true });
         document.body.addEventListener('touchstart', initAudio, { once: true });
         document.getElementById('soundToggle').addEventListener('change', (e) => { soundEnabled = e.target.checked; });
@@ -300,7 +312,6 @@
             document.getElementById('roomCode').innerText = code;
             allPlayers = players;
             updatePlayersUI(players);
-            if(isHost) document.getElementById('startBtn').classList.remove('hidden');
         }
 
         function leaveRoom() {
@@ -313,12 +324,29 @@
 
         function updatePlayersUI(players) {
             const div = document.getElementById('players');
+            const statusDiv = document.getElementById('player-status');
+            const startBtn = document.getElementById('startBtn');
+            
             div.innerHTML = '';
+            let activeCount = 0;
+
             players.forEach(p => {
                 if(p.connected !== false) {
+                    activeCount++;
                     div.innerHTML += `<div class="player-item"><span><i class="fa-solid fa-user" style="color:var(--text-secondary);"></i> ${p.name} ${p.id === myId ? '(أنت)' : ''}</span></div>`;
                 }
             });
+
+            const minPlayers = 4;
+            if (activeCount < minPlayers) {
+                let needed = minPlayers - activeCount;
+                statusDiv.innerHTML = `تحتاج <strong style="color: var(--btn-important);">${needed}</strong> لاعبين آخرين لبدء اللعبة.`;
+                statusDiv.style.display = 'block';
+                if (isHost) startBtn.classList.add('hidden');
+            } else {
+                statusDiv.innerHTML = `<strong style="color: #4CAF50;">العدد مكتمل! جاهزين للبدء.</strong>`;
+                if (isHost) startBtn.classList.remove('hidden');
+            }
         }
 
         function startGame() { playSound('click'); socket.emit('start_game'); }
