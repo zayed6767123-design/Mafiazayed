@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:google_fonts/google_fonts.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 void main() {
   runApp(const MafiaApp());
@@ -9,11 +11,24 @@ class MafiaApp extends StatelessWidget {
   const MafiaApp({super.key});
   @override
   Widget build(BuildContext context) {
+    const Color burgundy = Color(0xFF660B14);
+    const Color gold = Color(0xFFD4AF37);
+    const Color beige = Color(0xFFF5EFE6);
+
     return MaterialApp(
-      title: 'Mafia',
-      theme: ThemeData.dark().copyWith(
-        primaryColor: Colors.red[900],
-        scaffoldBackgroundColor: Colors.grey[900],
+      title: 'المافيا',
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color(0xFF1A1A1A),
+        primaryColor: burgundy,
+        colorScheme: ColorScheme.dark(
+          primary: gold,
+          secondary: burgundy,
+          surface: beige,
+        ),
+        textTheme: GoogleFonts.tajawalTextTheme(Theme.of(context).textTheme).apply(
+          bodyColor: beige,
+          displayColor: gold,
+        ),
       ),
       home: const HomePage(),
     );
@@ -30,7 +45,7 @@ class _HomePageState extends State<HomePage> {
   late IO.Socket socket;
   final nameCtrl = TextEditingController();
   final codeCtrl = TextEditingController();
-  String status = "غير متصل";
+  String status = "جاري الاتصال...";
 
   @override
   void initState() {
@@ -39,12 +54,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   void connectSocket() {
-    // الرابط اللي طلع من localhost.run
     socket = IO.io('https://1aa874b66acb37.app.lhr.life', 
       IO.OptionBuilder().setTransports(['websocket']).build());
     
     socket.onConnect((_) {
-      setState(() => status = "متصل بالسيرفر");
+      setState(() => status = "متصل بالقصر");
     });
     socket.onDisconnect((_) {
       setState(() => status = "انقطع الاتصال");
@@ -52,14 +66,16 @@ class _HomePageState extends State<HomePage> {
   }
 
   void createRoom() {
-    socket.emit('create_room', {'name': nameCtrl.text}, (response) {
+    // استخدام emitWithAck عشان نتخطى مشكلة الأخطاء
+    socket.emitWithAck('create_room', {'name': nameCtrl.text}, ack: (response) {
       if (response['ok'] == true) {
         showDialog(
           context: context,
           builder: (c) => AlertDialog(
-            title: const Text('تم إنشاء الغرفة'),
-            content: Text('كود الغرفة: ${response['code']}'),
-            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))],
+            backgroundColor: const Color(0xFF2C2C2C),
+            title: const Text('تم إنشاء القصر', style: TextStyle(color: Color(0xFFD4AF37))),
+            content: Text('كود الغرفة: ${response['code']}', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+            actions: [TextButton(onPressed: () { Navigator.pop(c); }, child: const Text('تمام', style: TextStyle(color: Color(0xFFD4AF37))))],
           ),
         );
       } else {
@@ -71,33 +87,68 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المافيا'), centerTitle: true),
+      appBar: AppBar(
+        title: Text('المافيا', style: GoogleFonts.tajawal(fontSize: 28, fontWeight: FontWeight.bold, color: const Color(0xFFD4AF37))),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(status, style: const TextStyle(color: Colors.greenAccent, fontSize: 18)),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 500),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: status == "متصل بالقصر" ? Colors.green.withOpacity(0.2) : Colors.red.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: status == "متصل بالقصر" ? Colors.green : Colors.red),
+              ),
+              child: Text(status, style: TextStyle(color: status == "متصل بالقصر" ? Colors.green : Colors.red, fontSize: 16)),
+            ),
+            const SizedBox(height: 40),
+            TextField(
+              controller: nameCtrl, 
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                labelText: 'اسمك', 
+                labelStyle: const TextStyle(color: Color(0xFFD4AF37)),
+                enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFD4AF37))),
+                focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF660B14), width: 2)),
+              )
+            ),
             const SizedBox(height: 20),
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'اسمك', border: OutlineInputBorder())),
-            const SizedBox(height: 10),
-            ElevatedButton(onPressed: createRoom, child: const Text('إنشاء غرفة جديدة')),
+            ElevatedButton(
+              onPressed: createRoom,
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: const Color(0xFF660B14)),
+              child: const Text('إنشاء غرفة جديدة'),
+            ),
+            const SizedBox(height: 30),
+            TextField(
+              controller: codeCtrl, 
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                labelText: 'كود الغرفة', 
+                labelStyle: const TextStyle(color: Color(0xFFD4AF37)),
+                enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFD4AF37))),
+                focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF660B14), width: 2)),
+              )
+            ),
             const SizedBox(height: 20),
-            const Divider(),
-            const SizedBox(height: 20),
-            TextField(controller: codeCtrl, decoration: const InputDecoration(labelText: 'كود الغرفة', border: OutlineInputBorder())),
-            const SizedBox(height: 10),
             ElevatedButton(
               onPressed: () {
-                socket.emit('join_room', {'name': nameCtrl.text, 'code': codeCtrl.text}, (res) {
+                socket.emitWithAck('join_room', {'name': nameCtrl.text, 'code': codeCtrl.text}, ack: (res) {
                   if (res['ok'] == true) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('دخلت الغرفة!')));
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('دخلت القصر!')));
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res['error'] ?? 'خطأ')));
                   }
                 });
               },
-              child: const Text('انضمام لغرفة'),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: const Color(0xFF660B14)),
+              child: const Text('انضمام للقصر'),
             ),
           ],
         ),
