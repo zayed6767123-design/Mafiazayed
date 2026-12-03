@@ -23,7 +23,6 @@
         
         body { 
             background-color: var(--bg-color); 
-            /* تدرج خفيف في الخلفية يدي إحساس سينمائي */
             background-image: radial-gradient(circle at top, #1f1f1f 0%, #000000 80%);
             color: var(--text-primary); 
             margin: 0; padding: 20px; 
@@ -38,20 +37,23 @@
         
         /* اللوجو */
         .top-logo { 
-            width: 130px; height: 130px; object-fit: contain; margin-bottom: 15px; 
-            /* إضاءة خلفية بسيطة للوجو */
-            filter: drop-shadow(0 0 20px rgba(255, 201, 40, 0.15));
+            width: 140px; height: 140px; object-fit: contain; margin-bottom: 10px; 
+            filter: drop-shadow(0 0 25px rgba(255, 201, 40, 0.2));
         }
         
         h1 { 
             color: var(--btn-important); 
-            font-size: 34px; margin: 0 0 5px 0; font-weight: 800; 
+            font-size: 36px; margin: 0 0 5px 0; font-weight: 800; 
             letter-spacing: 1px;
         }
         
+        /* النص الجديد بتاع السناب */
         .subtitle { 
             color: var(--text-secondary); 
-            font-size: 14px; margin-bottom: 25px; letter-spacing: 3px;
+            font-size: 13px; margin-bottom: 25px; letter-spacing: 1px;
+        }
+        .subtitle span {
+            color: var(--btn-important); font-weight: 700; font-size: 15px;
         }
 
         .status-bar { 
@@ -62,7 +64,6 @@
         .status-bar.connected { color: #4CAF50; }
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: currentColor; box-shadow: 0 0 8px currentColor; }
 
-        /* الكارت الفحمي */
         .card { 
             background-color: var(--card-bg); 
             width: 100%; padding: 25px 20px; 
@@ -92,7 +93,6 @@
         }
         button:active { transform: scale(0.97); }
         
-        /* أزرار بظلال فخمة */
         .btn-primary { 
             background-color: var(--btn-primary); color: var(--text-primary); 
             box-shadow: 0 4px 15px rgba(144, 0, 47, 0.4); 
@@ -130,10 +130,13 @@
 <body>
 
     <div class="container">
-        <!-- اللوجو فوق -->
-        <img src="/logo.png" alt="Mafia Logo" class="top-logo" onerror="this.style.display='none'">
+        <!-- اللوجو بتاعك -->
+        <img src="/logo.png" alt="Mafia Logo" class="top-logo">
+        
         <h1>المافيا</h1>
-        <div class="subtitle">ZAYED</div>
+        
+        <!-- اسم السناب تحت المافيا -->
+        <div class="subtitle">Prepared by <span>t67i9l</span></div>
 
         <div id="status-bar" class="status-bar">
             <div class="status-dot"></div>
