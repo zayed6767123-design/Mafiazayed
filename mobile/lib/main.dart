@@ -11,63 +11,51 @@ class MafiaApp extends StatelessWidget {
     return MaterialApp(
       title: 'المافيا',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        scaffoldBackgroundColor: const Color(0xFF1A1A1A),
-        colorScheme: ColorScheme.dark(primary: const Color(0xFFD4AF37)),
-        textTheme: GoogleFonts.tajawalTextTheme(Theme.of(context).textTheme).apply(bodyColor: Colors.white),
-      ),
-      home: const HomePage(),
+      theme: ThemeData(scaffoldBackgroundColor: const Color(0xFF1A1A1A)),
+      home: const LauncherPage(),
     );
   }
 }
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class LauncherPage extends StatefulWidget {
+  const LauncherPage({super.key});
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<LauncherPage> createState() => _LauncherPageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _LauncherPageState extends State<LauncherPage> {
   final urlCtrl = TextEditingController();
   String? activeUrl;
 
   @override
   Widget build(BuildContext context) {
-    if (activeUrl != null) {
-      return WebViewScreen(url: activeUrl!);
-    }
+    if (activeUrl != null) return WebViewScreen(url: activeUrl!);
 
     return Scaffold(
-      appBar: AppBar(title: Text('إعداد المافيا', style: TextStyle(color: const Color(0xFFD4AF37)))),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('اكتب رابط السيرفر (URL)', style: TextStyle(fontSize: 18, color: const Color(0xFFD4AF37))),
-            const SizedBox(height: 10),
+            Text('بوابة المافيا', style: GoogleFonts.tajawal(fontSize: 32, color: const Color(0xFFD4AF37), fontWeight: FontWeight.bold)),
+            const SizedBox(height: 30),
             TextField(
               controller: urlCtrl,
               style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'https://xxxx.lhr.life',
-                hintStyle: TextStyle(color: Colors.grey),
+              decoration: InputDecoration(
+                labelText: 'ضع رابط السيرفر هنا',
+                labelStyle: const TextStyle(color: Color(0xFFD4AF37)),
+                enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Color(0xFFD4AF37))),
+                focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Color(0xFF660B14))),
               ),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: const Color(0xFF660B14), minimumSize: const Size(double.infinity, 50)),
               onPressed: () {
-                if (urlCtrl.text.isNotEmpty) {
-                  setState(() => activeUrl = urlCtrl.text.trim());
-                }
+                if (urlCtrl.text.isNotEmpty) setState(() => activeUrl = urlCtrl.text.trim());
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD4AF37),
-                foregroundColor: const Color(0xFF660B14),
-                minimumSize: const Size(double.infinity, 50),
-              ),
-              child: const Text('اتصال بالسيرفر', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              child: Text('دخول القصر', style: GoogleFonts.tajawal(fontSize: 18, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -92,11 +80,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
     super.initState();
     controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageFinished: (_) => setState(() => isLoading = false),
-        ),
-      )
+      ..setNavigationDelegate(NavigationDelegate(
+        onPageFinished: (_) => setState(() => isLoading = false),
+      ))
       ..loadRequest(Uri.parse(widget.url));
   }
 
@@ -106,14 +92,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
       appBar: AppBar(
         title: const Text('المافيا'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () => controller.reload(),
-          ),
-          IconButton(
-            icon: const Icon(Icons.home),
-            onPressed: () => Navigator.pop(context),
-          )
+          IconButton(icon: const Icon(Icons.refresh), onPressed: () => controller.reload()),
+          IconButton(icon: const Icon(Icons.home), onPressed: () => Navigator.pop(context)),
         ],
       ),
       body: Stack(
