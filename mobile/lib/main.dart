@@ -31,22 +31,24 @@ class _HomePageState extends State<HomePage> {
   IO.Socket? socket;
   final nameCtrl = TextEditingController();
   final codeCtrl = TextEditingController();
-  String serverUrl = "https://d440be8467599c.app.lhr.life"; // الرابط الافتراضي
+  String serverUrl = "https://d440be8467599c.app.lhr.life";
   String status = "غير متصل";
 
   void connect() {
     socket = IO.io(serverUrl, IO.OptionBuilder().setTransports(['websocket']).build());
     socket!.onConnect((_) => setState(() => status = "متصل"));
     socket!.onDisconnect((_) => setState(() => status = "غير متصل"));
+    socket!.onConnectError((_) => setState(() => status = "فشل الاتصال"));
   }
 
   void createRoom() {
     if (nameCtrl.text.isEmpty) return;
     if (socket == null || !socket!.connected) connect();
-    
     socket!.emitWithAck('create_room', {'name': nameCtrl.text}, ack: (res) {
       if (res['ok'] == true) {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => LobbyPage(socket: socket!, roomCode: res['code'] as String as String, isHost: true, myId: socket!.id)));
+        Navigator.push(context, MaterialPageRoute(builder: (_) => LobbyPage(
+          socket: socket!, roomCode: res['code'].toString(), isHost: true, myId: socket!.id ?? ''
+        )));
       }
     });
   }
@@ -54,12 +56,13 @@ class _HomePageState extends State<HomePage> {
   void joinRoom() {
     if (nameCtrl.text.isEmpty || codeCtrl.text.isEmpty) return;
     if (socket == null || !socket!.connected) connect();
-    
     socket!.emitWithAck('join_room', {'name': nameCtrl.text, 'code': codeCtrl.text}, ack: (res) {
       if (res['ok'] == true) {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => LobbyPage(socket: socket!, roomCode: res['code'] as String as String, isHost: false, myId: socket!.id)));
+        Navigator.push(context, MaterialPageRoute(builder: (_) => LobbyPage(
+          socket: socket!, roomCode: res['code'].toString(), isHost: false, myId: socket!.id ?? ''
+        )));
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res['error'])));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res['error'].toString())));
       }
     });
   }
@@ -70,9 +73,7 @@ class _HomePageState extends State<HomePage> {
       backgroundColor: const Color(0xFF2C2C2C),
       title: const Text('إعدادات السيرفر', style: TextStyle(color: Color(0xFFD4AF37))),
       content: TextField(controller: urlCtrl, decoration: const InputDecoration(labelText: 'Server URL')),
-      actions: [
-        TextButton(onPressed: () { setState(() => serverUrl = urlCtrl.text); Navigator.pop(c); connect(); }, child: const Text('حفظ')),
-      ],
+      actions: [TextButton(onPressed: () { setState(() => serverUrl = urlCtrl.text); Navigator.pop(c); connect(); }, child: const Text('حفظ'))],
     ));
   }
 
@@ -120,18 +121,12 @@ class LobbyPage extends StatefulWidget {
 
 class _LobbyPageState extends State<LobbyPage> {
   List<dynamic> players = [];
-  
   @override
   void initState() {
     super.initState();
-    widget.socket.on('room_update', (data) {
-      setState(() => players = data['players']);
-    });
-    widget.socket.on('game_started', (_) {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => GamePage(socket: widget.socket, myId: widget.myId)));
-    });
+    widget.socket.on('room_update', (data) => setState(() => players = data['players']));
+    widget.socket.on('game_started', (_) => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => GamePage(socket: widget.socket, myId: widget.myId))));
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -139,24 +134,8 @@ class _LobbyPageState extends State<LobbyPage> {
       body: Column(
         children: [
           const Padding(padding: EdgeInsets.all(20), child: Text('اللاعبين في القصر:', style: TextStyle(fontSize: 20, color: Color(0xFFD4AF37)))),
-          Expanded(
-            child: ListView.builder(
-              itemCount: players.length,
-              itemBuilder: (c, i) => ListTile(
-                leading: const Icon(Icons.person, color: Color(0xFFD4AF37)),
-                title: Text(players[i]['name']),
-              ),
-            ),
-          ),
-          if (widget.isHost)
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: ElevatedButton(
-                onPressed: () => widget.socket.emit('start_game'),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, minimumSize: const Size(double.infinity, 50)),
-                child: const Text('ابدأ اللعبة'),
-              ),
-            ),
+          Expanded(child: ListView.builder(itemCount: players.length, itemBuilder: (c, i) => ListTile(leading: const Icon(Icons.person, color: Color(0xFFD4AF37)), title: Text(players[i]['name'])))),
+          if (widget.isHost) Padding(padding: const EdgeInsets.all(20), child: ElevatedButton(onPressed: () => widget.socket.emit('start_game'), style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, minimumSize: const Size(double.infinity, 50)), child: const Text('ابدأ اللعبة'))),
         ],
       ),
     );
@@ -171,40 +150,21 @@ class GamePage extends StatefulWidget {
 }
 
 class _GamePageState extends State<GamePage> {
-  String phase = "night";
-  String role = "";
-  String message = "جاري بدء اللعبة...";
-  int timeLeft = 0;
-  List<dynamic> players = []; // هيتملى من السيرفر
-
+  String phase = "night"; String role = ""; String message = "جاري بدء اللعبة..."; int timeLeft = 0;
   @override
   void initState() {
     super.initState();
-    widget.socket.on('role_assigned', (data) => setState(() => role = data['role']));
-    widget.socket.on('phase_change', (data) {
-      setState(() { phase = data['phase']; timeLeft = data['timeLeft']; });
-    });
-    widget.socket.on('tick', (data) => setState(() => timeLeft = data['timeLeft']));
-    widget.socket.on('night_result', (data) => setState(() => message = data['message']));
-    widget.socket.on('game_over', (data) {
-      showDialog(context: context, builder: (c) => AlertDialog(title: const Text('نهاية اللعبة'), content: Text(data['message']), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))]));
-    });
+    widget.socket.on('role_assigned', (data) => setState(() => role = data['role'].toString()));
+    widget.socket.on('phase_change', (data) => setState(() { phase = data['phase'].toString(); timeLeft = data['timeLeft'] as int; }));
+    widget.socket.on('tick', (data) => setState(() => timeLeft = data['timeLeft'] as int));
+    widget.socket.on('night_result', (data) => setState(() => message = data['message'].toString()));
+    widget.socket.on('game_over', (data) => showDialog(context: context, builder: (c) => AlertDialog(title: const Text('نهاية اللعبة'), content: Text(data['message'].toString()), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))])));
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('$phase - $timeLeft ثانية')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('دورك: $role', style: const TextStyle(fontSize: 24, color: Color(0xFFD4AF37))),
-            const SizedBox(height: 20),
-            Text(message, style: const TextStyle(fontSize: 18), textAlign: TextAlign.center),
-          ],
-        ),
-      ),
+      body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('دورك: $role', style: const TextStyle(fontSize: 24, color: Color(0xFFD4AF37))), const SizedBox(height: 20), Text(message, style: const TextStyle(fontSize: 18), textAlign: TextAlign.center)])),
     );
   }
 }
