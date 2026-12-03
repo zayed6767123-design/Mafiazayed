@@ -23,7 +23,6 @@
         
         body { 
             background-color: var(--bg-color); 
-            /* التدرج بقى في النص وتحت عشان ميبانش ورا اللوجو */
             background-image: radial-gradient(circle at 50% 80%, #2a000e 0%, #000000 60%);
             color: var(--text-primary); 
             margin: 0; padding: 20px; 
@@ -38,18 +37,13 @@
             z-index: 2;
         }
         
-        /* اللوجو ثابت، مفيش حركة، ومدمج */
+        /* اللوجو كبر ونزل */
         .top-logo { 
-            width: 160px; 
+            width: 220px; 
             height: auto; 
-            margin-bottom: -5px; 
-            mix-blend-mode: screen; /* دمج اللون الأسود مع الخلفية السودة */
-        }
-        
-        h1 { 
-            color: var(--btn-important); 
-            font-size: 38px; margin: 0 0 20px 0; font-weight: 800; 
-            letter-spacing: 2px;
+            margin-top: 20px;
+            margin-bottom: 30px;
+            mix-blend-mode: screen; 
         }
 
         .status-bar { 
@@ -91,23 +85,11 @@
         }
         button:active { transform: scale(0.97); }
         
-        .btn-primary { 
-            background-color: var(--btn-primary); color: var(--text-primary); 
-            box-shadow: 0 4px 15px rgba(144, 0, 47, 0.3); 
-        }
-        .btn-important { 
-            background-color: var(--btn-important); color: #000000; 
-            box-shadow: 0 4px 15px rgba(255, 201, 40, 0.3); 
-        }
-        .btn-start { 
-            background-color: #2E7D32; color: var(--text-primary); 
-            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
-        }
+        .btn-primary { background-color: var(--btn-primary); color: var(--text-primary); box-shadow: 0 4px 15px rgba(144, 0, 47, 0.3); }
+        .btn-important { background-color: var(--btn-important); color: #000000; box-shadow: 0 4px 15px rgba(255, 201, 40, 0.3); }
+        .btn-start { background-color: #2E7D32; color: var(--text-primary); box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3); }
 
-        .divider { 
-            display: flex; align-items: center; margin: 15px 0; 
-            color: var(--text-secondary); font-size: 13px;
-        }
+        .divider { display: flex; align-items: center; margin: 15px 0; color: var(--text-secondary); font-size: 13px; }
         .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #333; }
         .divider::before { margin-left: 10px; }
         .divider::after { margin-right: 10px; }
@@ -117,31 +99,42 @@
         .room-code-display { font-size: 18px; color: var(--text-secondary); margin-bottom: 15px; text-align: center; }
         .room-code-display span { color: var(--btn-important); font-weight: 800; font-size: 30px; letter-spacing: 4px; display: block; margin-top: 5px;}
         
-        .players-list { margin-top: 10px; max-height: 250px; overflow-y: auto; }
-        .player-item { 
-            background: #222; padding: 12px 15px; margin-bottom: 8px; 
-            border-radius: 6px; border-right: 4px solid var(--btn-important); 
-            display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700;
-        }
+        .players-list { margin-top: 10px; max-height: 150px; overflow-y: auto; }
+        .player-item { background: #222; padding: 12px 15px; margin-bottom: 8px; border-radius: 6px; border-right: 4px solid var(--btn-important); display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
 
-        .footer-text {
-            position: absolute;
-            bottom: 15px;
-            color: #555;
-            font-size: 13px;
+        /* الشات */
+        .chat-container {
+            width: 100%; background-color: rgba(23, 23, 23, 0.9);
+            border-radius: 12px; border: 1px solid #333;
+            padding: 15px; display: flex; flex-direction: column;
+            margin-bottom: 20px;
         }
-        .footer-text span {
-            color: var(--btn-important);
-            font-weight: 800;
+        .chat-messages {
+            height: 150px; overflow-y: auto; margin-bottom: 10px;
+            display: flex; flex-direction: column; gap: 8px;
         }
+        .chat-message {
+            background: #222; padding: 8px 12px; border-radius: 8px;
+            font-size: 14px; max-width: 85%; word-wrap: break-word;
+            align-self: flex-start; border-right: 3px solid var(--btn-important);
+        }
+        .chat-message.mine {
+            background: var(--btn-primary); align-self: flex-end;
+            border-right: none; border-left: 3px solid var(--btn-important);
+        }
+        .chat-message .sender { font-size: 11px; color: #aaa; display: block; margin-bottom: 3px; }
+        .chat-input-group { display: flex; gap: 8px; }
+        .chat-input-group input { margin: 0; flex: 1; padding: 10px; border-radius: 6px; }
+        .chat-input-group button { margin: 0; width: auto; padding: 0 15px; }
+
+        .footer-text { position: absolute; bottom: 15px; color: #555; font-size: 13px; }
+        .footer-text span { color: var(--btn-important); font-weight: 800; }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <!-- اللوجو ثابت ومدمج -->
         <img src="/logo.png" alt="Mafia Logo" class="top-logo">
-        <h1>المافيا</h1>
 
         <div id="status-bar" class="status-bar">
             <div class="status-dot"></div>
@@ -182,6 +175,14 @@
                 <p id="gameMessage" style="color: var(--text-secondary); font-size: 15px;"></p>
             </div>
         </div>
+
+        <div id="chat-container" class="chat-container hidden">
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="chat-input-group">
+                <input type="text" id="chatInput" placeholder="اكتب رسالتك..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <button class="btn-important" onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
     </div>
 
     <div class="footer-text">Prepared by <span>al3badi</span></div>
@@ -189,6 +190,8 @@
     <script>
         const socket = io(window.location.origin);
         let myId = socket.id;
+        let myName = "";
+        let currentRoomCode = "";
         let isHost = false;
 
         socket.on('connect', () => {
@@ -205,26 +208,32 @@
         });
 
         function createRoom() {
-            const name = document.getElementById('nameInput').value;
-            if(!name) return alert("اكتب اسمك!");
-            socket.emit('create_room', {name}, (res) => {
-                if(res.ok) { isHost = true; showLobby(res.code, res.players); }
+            myName = document.getElementById('nameInput').value;
+            if(!myName) return alert("اكتب اسمك!");
+            socket.emit('create_room', {name: myName}, (res) => {
+                if(res.ok) { 
+                    isHost = true; currentRoomCode = res.code;
+                    showLobby(res.code, res.players); 
+                }
             });
         }
 
         function joinRoom() {
-            const name = document.getElementById('nameInput').value;
+            myName = document.getElementById('nameInput').value;
             const code = document.getElementById('codeInput').value;
-            if(!name || !code) return alert("اكتب اسمك والكود!");
-            socket.emit('join_room', {name, code}, (res) => {
-                if(res.ok) { isHost = false; showLobby(res.code, res.players); } 
-                else { alert(res.error); }
+            if(!myName || !code) return alert("اكتب اسمك والكود!");
+            socket.emit('join_room', {name: myName, code: code}, (res) => {
+                if(res.ok) { 
+                    isHost = false; currentRoomCode = res.code;
+                    showLobby(res.code, res.players); 
+                } else { alert(res.error); }
             });
         }
 
         function showLobby(code, players) {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('lobby-screen').classList.remove('hidden');
+            document.getElementById('chat-container').classList.remove('hidden');
             document.getElementById('roomCode').innerText = code;
             updatePlayers(players);
             if(isHost) document.getElementById('startBtn').classList.remove('hidden');
@@ -260,6 +269,28 @@
 
         socket.on('tick', (data) => { document.getElementById('gameTimer').innerText = data.timeLeft + ' ثانية'; });
         socket.on('night_result', (data) => { document.getElementById('gameMessage').innerText = data.message; });
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if(text !== '') {
+                socket.emit('chat_message', { roomCode: currentRoomCode, text: text, senderName: myName });
+                input.value = '';
+            }
+        }
+
+        socket.on('chat_message', (data) => {
+            const chatDiv = document.getElementById('chat-messages');
+            const msgEl = document.createElement('div');
+            msgEl.className = 'chat-message' + (data.senderId === myId ? ' mine' : '');
+            if (data.senderId !== myId) {
+                msgEl.innerHTML = `<span class="sender">${data.senderName}</span>${data.text}`;
+            } else {
+                msgEl.innerText = data.text;
+            }
+            chatDiv.appendChild(msgEl);
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        });
     </script>
 </body>
 </html>

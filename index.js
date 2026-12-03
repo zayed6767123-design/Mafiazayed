@@ -13,11 +13,7 @@ const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: { origin: "*" } });
 
 app.use(express.static(path.join(__dirname, 'public')));
-
-// السطر ده هو اللي بيحل مشكلة Cannot GET /
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+app.get('/', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
 const rooms = new Map();
 const makeCode = customAlphabet('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 5);
@@ -40,6 +36,11 @@ io.on("connection", (socket) => {
     socket.join(room.code); socket.data.roomCode = room.code;
     io.to(room.code).emit("room_update", { players: room.players, hostId: room.hostId });
     cb({ ok: true, code: room.code, state: "lobby", players: room.players, hostId: room.hostId });
+  });
+
+  // استقبال وبث رسايل الشات
+  socket.on("chat_message", ({ roomCode, text, senderName }) => {
+    io.to(roomCode).emit("chat_message", { text, senderName, senderId: socket.id });
   });
 
   socket.on("start_game", () => {
