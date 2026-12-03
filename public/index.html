@@ -28,6 +28,7 @@
             margin: 0; padding: 20px; 
             display: flex; flex-direction: column; align-items: center; justify-content: center; 
             min-height: 100vh; 
+            position: relative;
         }
         
         .container { 
@@ -43,17 +44,8 @@
         
         h1 { 
             color: var(--btn-important); 
-            font-size: 36px; margin: 0 0 5px 0; font-weight: 800; 
+            font-size: 36px; margin: 0 0 25px 0; font-weight: 800; 
             letter-spacing: 1px;
-        }
-        
-        /* النص الجديد بتاع السناب */
-        .subtitle { 
-            color: var(--text-secondary); 
-            font-size: 13px; margin-bottom: 25px; letter-spacing: 1px;
-        }
-        .subtitle span {
-            color: var(--btn-important); font-weight: 700; font-size: 15px;
         }
 
         .status-bar { 
@@ -125,18 +117,26 @@
             border-radius: 6px; border-right: 4px solid var(--btn-important); 
             display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700;
         }
+
+        /* النص الجديد في آخر الشاشة */
+        .footer-text {
+            position: absolute;
+            bottom: 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+        .footer-text span {
+            color: var(--btn-important);
+            font-weight: 800;
+        }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <!-- اللوجو بتاعك -->
         <img src="/logo.png" alt="Mafia Logo" class="top-logo">
-        
         <h1>المافيا</h1>
-        
-        <!-- اسم السناب تحت المافيا -->
-        <div class="subtitle">Prepared by <span>t67i9l</span></div>
 
         <div id="status-bar" class="status-bar">
             <div class="status-dot"></div>
@@ -178,6 +178,9 @@
             </div>
         </div>
     </div>
+
+    <!-- النص في آخر الشاشة -->
+    <div class="footer-text">Prepared by <span>al3badi</span></div>
 
     <script>
         const socket = io(window.location.origin);
