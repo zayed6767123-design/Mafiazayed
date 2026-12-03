@@ -10,25 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+    
     - name: Set up Java
       uses: actions/setup-java@v4
       with:
         distribution: 'zulu'
         java-version: '17'
+        
     - name: Set up Flutter
       uses: subosito/flutter-action@v2
       with:
-        flutter-version: '3.19.0'
+        flutter-version: '3.22.2' # تم ترقية النسخة هنا عشان الخطوط تشتغل
         channel: 'stable'
+        
     - name: Generate Android Scaffolding
       working-directory: ./mobile
       run: flutter create . --project-name mafia_game --platforms android
+      
     - name: Install dependencies
       working-directory: ./mobile
       run: flutter pub get
+      
     - name: Build APK
       working-directory: ./mobile
       run: flutter build apk --release
+      
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
