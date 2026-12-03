@@ -38,6 +38,22 @@ io.on("connection", (socket) => {
     cb({ ok: true, code: room.code, state: "lobby", players: room.players, hostId: room.hostId });
   });
 
+  // خاصية الخروج من الغرفة
+  socket.on("leave_room", () => {
+    const room = rooms.get(socket.data.roomCode);
+    if (room) {
+      room.players = room.players.filter(p => p.id !== socket.id);
+      if (room.players.length === 0) {
+        rooms.delete(room.code);
+      } else {
+        if (room.hostId === socket.id) room.hostId = room.players[0].id;
+        io.to(room.code).emit("room_update", { players: room.players, hostId: room.hostId });
+      }
+      socket.leave(room.code);
+      socket.data.roomCode = null;
+    }
+  });
+
   socket.on("start_game", () => {
     const room = rooms.get(socket.data.roomCode);
     if (!room || room.hostId !== socket.id) return;
@@ -59,9 +75,7 @@ io.on("connection", (socket) => {
     
     room.players.forEach(p => {
       let teammates = [];
-      if (p.role === "mafia") {
-        teammates = room.players.filter(m => m.role === "mafia" && m.id !== p.id).map(m => m.name);
-      }
+      if (p.role === "mafia") teammates = room.players.filter(m => m.role === "mafia" && m.id !== p.id).map(m => m.name);
       io.to(p.id).emit("role_assigned", { role: p.role, teammates });
     });
     
@@ -91,7 +105,6 @@ io.on("connection", (socket) => {
     if (!room || room.state !== "voting") return;
     const player = room.players.find(p => p.id === socket.id && p.isAlive);
     if (!player) return;
-
     room.votes.set(socket.id, targetId);
     io.to(room.code).emit("vote_update", { votedCount: room.votes.size, totalAlive: room.players.filter(p=>p.isAlive).length });
     if (room.votes.size >= room.players.filter(p=>p.isAlive).length) resolveVoting(room);
@@ -114,7 +127,6 @@ io.on("connection", (socket) => {
 function startPhase(room, phase, seconds) {
   room.state = phase; room.timeLeft = seconds; room.votes.clear();
   io.to(room.code).emit("phase_change", { phase, timeLeft: room.timeLeft, day: room.dayCount });
-
   clearInterval(room.timer);
   room.timer = setInterval(() => {
     room.timeLeft--;
@@ -131,14 +143,12 @@ function startPhase(room, phase, seconds) {
 function resolveNight(room) {
   let killed = room.nightActions.kill; let saved = room.nightActions.save;
   room.nightActions.lastSaved = saved;
-  
   if (killed === saved) io.to(room.code).emit("night_result", { message: "الطبيب أنقذ الموقف! لا أحد مات." });
   else if (killed) { const victim = room.players.find(p => p.id === killed); if (victim) { victim.isAlive = false; io.to(room.code).emit("night_result", { message: `لقينا ${victim.name} ميت الصبح.` }); } }
   else io.to(room.code).emit("night_result", { message: "ليلة هادئة... محدش مات." });
-
   room.nightActions = { kill: null, save: null, check: null };
   if (checkWin(room)) return;
-  startPhase(room, "day", 120); // دقيقتين نقاش
+  startPhase(room, "day", 120);
 }
 
 function resolveVoting(room) {
