@@ -25,7 +25,11 @@ jobs:
         
     - name: Generate Android Scaffolding
       working-directory: ./mobile
-      run: flutter create . --project-name mafia_game --platforms android
+      run: flutter create . --project-name mafiayzm --platforms android
+
+    - name: Change App Name
+      working-directory: ./mobile
+      run: sed -i 's/android:label="mafiayzm"/android:label="MafiaYZM"/g' android/app/src/main/AndroidManifest.xml
 
     - name: Add Internet Permission
       working-directory: ./mobile
@@ -34,6 +38,10 @@ jobs:
     - name: Install dependencies
       working-directory: ./mobile
       run: flutter pub get
+      
+    - name: Generate Icons
+      working-directory: ./mobile
+      run: flutter pub run flutter_launcher_icons
       
     - name: Build APK
       working-directory: ./mobile
