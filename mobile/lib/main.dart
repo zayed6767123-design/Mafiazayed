@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:audioplayers/audioplayers.dart';
 
 void main() {
   runApp(const MafiaApp());
@@ -66,16 +65,15 @@ class _HomePageState extends State<HomePage> {
   }
 
   void createRoom() {
-    // استخدام emitWithAck عشان نتخطى مشكلة الأخطاء
     socket.emitWithAck('create_room', {'name': nameCtrl.text}, ack: (response) {
       if (response['ok'] == true) {
         showDialog(
           context: context,
           builder: (c) => AlertDialog(
             backgroundColor: const Color(0xFF2C2C2C),
-            title: const Text('تم إنشاء القصر', style: TextStyle(color: Color(0xFFD4AF37))),
-            content: Text('كود الغرفة: ${response['code']}', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-            actions: [TextButton(onPressed: () { Navigator.pop(c); }, child: const Text('تمام', style: TextStyle(color: Color(0xFFD4AF37))))],
+            title: Text('تم إنشاء القصر', style: TextStyle(color: Color(0xFFD4AF37))),
+            content: Text('كود الغرفة: ${response['code']}', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+            actions: [TextButton(onPressed: () { Navigator.pop(c); }, child: Text('تمام', style: TextStyle(color: Color(0xFFD4AF37))))],
           ),
         );
       } else {
@@ -122,8 +120,8 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: createRoom,
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: const Color(0xFF660B14)),
-              child: const Text('إنشاء غرفة جديدة'),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: const Color(0xFF660B14), minimumSize: const Size(double.infinity, 50)),
+              child: Text('إنشاء غرفة جديدة', style: GoogleFonts.tajawal(fontWeight: FontWeight.bold, fontSize: 18)),
             ),
             const SizedBox(height: 30),
             TextField(
@@ -147,8 +145,8 @@ class _HomePageState extends State<HomePage> {
                   }
                 });
               },
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: const Color(0xFF660B14)),
-              child: const Text('انضمام للقصر'),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: const Color(0xFF660B14), minimumSize: const Size(double.infinity, 50)),
+              child: Text('انضمام للقصر', style: GoogleFonts.tajawal(fontWeight: FontWeight.bold, fontSize: 18)),
             ),
           ],
         ),
