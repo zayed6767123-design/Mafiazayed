@@ -46,7 +46,7 @@ class _HomePageState extends State<HomePage> {
     
     socket!.emitWithAck('create_room', {'name': nameCtrl.text}, ack: (res) {
       if (res['ok'] == true) {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => LobbyPage(socket: socket!, roomCode: res['code'] as String, isHost: true, myId: socket!.id)));
+        Navigator.push(context, MaterialPageRoute(builder: (_) => LobbyPage(socket: socket!, roomCode: res['code'] as String as String, isHost: true, myId: socket!.id)));
       }
     });
   }
@@ -57,7 +57,7 @@ class _HomePageState extends State<HomePage> {
     
     socket!.emitWithAck('join_room', {'name': nameCtrl.text, 'code': codeCtrl.text}, ack: (res) {
       if (res['ok'] == true) {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => LobbyPage(socket: socket!, roomCode: res['code'] as String, isHost: false, myId: socket!.id)));
+        Navigator.push(context, MaterialPageRoute(builder: (_) => LobbyPage(socket: socket!, roomCode: res['code'] as String as String, isHost: false, myId: socket!.id)));
       } else {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res['error'])));
       }
