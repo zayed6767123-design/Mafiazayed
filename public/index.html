@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المافيا</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #1A1A1A; color: #FFF; font-family: 'Tajawal', sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+        .container { width: 100%; max-width: 400px; text-align: center; }
+        h1 { color: #D4AF37; font-size: 32px; margin-bottom: 30px; }
+        input { width: 100%; padding: 15px; margin: 10px 0; background: transparent; border: 1px solid #D4AF37; border-radius: 8px; color: white; font-family: inherit; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; margin: 10px 0; background: #D4AF37; color: #660B14; border: none; border-radius: 8px; font-weight: bold; font-size: 18px; font-family: inherit; cursor: pointer; }
+        button:hover { background: #F5EFE6; }
+        .status { padding: 10px; border-radius: 20px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f44336; color: #f44336; }
+        .status.connected { border-color: #4CAF50; color: #4CAF50; }
+        .hidden { display: none; }
+        .players-list { text-align: right; margin-top: 20px; }
+        .player-item { background: #2C2C2C; padding: 10px; margin: 5px 0; border-radius: 8px; border-right: 4px solid #D4AF37; }
+        .error { color: #f44336; font-size: 14px; margin-top: 10px; }
+    </style>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>المافيا</h1>
+        
+        <!-- شاشة الدخول -->
+        <div id="login-screen">
+            <div id="status" class="status">جاري الاتصال...</div>
+            <input type="text" id="nameInput" placeholder="اسمك">
+            <button onclick="createRoom()">إنشاء غرفة جديدة</button>
+            <input type="text" id="codeInput" placeholder="كود الغرفة">
+            <button onclick="joinRoom()">انضمام للقصر</button>
+            <div id="error" class="error"></div>
+        </div>
+
+        <!-- شاشة اللوبي -->
+        <div id="lobby-screen" class="hidden">
+            <h2>غرفة: <span id="roomCode"></span></h2>
+            <h3>اللاعبين في القصر:</h3>
+            <div id="players" class="players-list"></div>
+            <button id="startBtn" class="hidden" onclick="startGame()" style="background: #4CAF50; color: white; margin-top: 20px;">ابدأ اللعبة</button>
+        </div>
+
+        <!-- شاشة اللعب -->
+        <div id="game-screen" class="hidden">
+            <h2 id="gamePhase">الليل</h2>
+            <h3 id="gameTimer">45 ثانية</h3>
+            <p id="gameRole" style="color: #D4AF37; font-size: 20px;"></p>
+            <p id="gameMessage"></p>
+            <div id="actionButtons"></div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        let myId = socket.id;
+        let isHost = false;
+        let currentPlayers = [];
+
+        socket.on('connect', () => {
+            document.getElementById('status').innerText = "متصل بالقصر";
+            document.getElementById('status').classList.add('connected');
+            myId = socket.id;
+        });
+
+        socket.on('disconnect', () => {
+            document.getElementById('status').innerText = "انقطع الاتصال";
+            document.getElementById('status').classList.remove('connected');
+        });
+
+        function createRoom() {
+            const name = document.getElementById('nameInput').value;
+            if(!name) return document.getElementById('error').innerText = "اكتب اسمك!";
+            socket.emit('create_room', {name}, (res) => {
+                if(res.ok) {
+                    isHost = true;
+                    showLobby(res.code, res.players);
+                }
+            });
+        }
+
+        function joinRoom() {
+            const name = document.getElementById('nameInput').value;
+            const code = document.getElementById('codeInput').value;
+            if(!name || !code) return document.getElementById('error').innerText = "اكتب اسمك والكود!";
+            socket.emit('join_room', {name, code}, (res) => {
+                if(res.ok) {
+                    isHost = false;
+                    showLobby(res.code, res.players);
+                } else {
+                    document.getElementById('error').innerText = res.error;
+                }
+            });
+        }
+
+        function showLobby(code, players) {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('lobby-screen').classList.remove('hidden');
+            document.getElementById('roomCode').innerText = code;
+            updatePlayers(players);
+            if(isHost) document.getElementById('startBtn').classList.remove('hidden');
+        }
+
+        socket.on('room_update', (data) => {
+            updatePlayers(data.players);
+        });
+
+        function updatePlayers(players) {
+            currentPlayers = players;
+            const div = document.getElementById('players');
+            div.innerHTML = '';
+            players.forEach(p => {
+                div.innerHTML += `<div class="player-item">${p.name} ${p.id === myId ? '(أنت)' : ''}</div>`;
+            });
+        }
+
+        function startGame() {
+            socket.emit('start_game');
+        }
+
+        socket.on('game_started', () => {
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+        });
+
+        socket.on('role_assigned', (data) => {
+            const roleNames = { mafia: 'مافيا', citizen: 'مواطن', doctor: 'طبيب', detective: 'محقق' };
+            document.getElementById('gameRole').innerText = 'دورك: ' + roleNames[data.role];
+        });
+
+        socket.on('phase_change', (data) => {
+            document.getElementById('gamePhase').innerText = data.phase === 'night' ? 'الليل' : (data.phase === 'day' ? 'النهار' : 'التصويت');
+            document.getElementById('gameTimer').innerText = data.timeLeft + ' ثانية';
+            document.getElementById('actionButtons').innerHTML = '';
+            document.getElementById('gameMessage').innerText = '';
+        });
+
+        socket.on('tick', (data) => {
+            document.getElementById('gameTimer').innerText = data.timeLeft + ' ثانية';
+        });
+
+        socket.on('night_result', (data) => {
+            document.getElementById('gameMessage').innerText = data.message;
+        });
+    </script>
+</body>
+</html>
