@@ -27,14 +27,14 @@ jobs:
       working-directory: ./mobile
       run: flutter create . --project-name mafiayzm --platforms android
 
-    - name: Change App Name
+    - name: Add Internet Permission and App Name
       working-directory: ./mobile
-      run: sed -i 's/android:label="mafiayzm"/android:label="MafiaYZM"/g' android/app/src/main/AndroidManifest.xml
+      run: |
+        # طريقة مضمونة 100% لإضافة الصلاحية
+        perl -0777 -pi -e 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application|g' android/app/src/main/AndroidManifest.xml
+        # تغيير اسم التطبيق
+        sed -i 's/android:label="mafiayzm"/android:label="MafiaYZM"/g' android/app/src/main/AndroidManifest.xml
 
-    - name: Add Internet Permission
-      working-directory: ./mobile
-      run: sed -i '/<application>/i \    <uses-permission android:name="android.permission.INTERNET"/>' android/app/src/main/AndroidManifest.xml
-      
     - name: Install dependencies
       working-directory: ./mobile
       run: flutter pub get
