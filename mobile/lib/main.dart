@@ -53,7 +53,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void connectSocket() {
-    socket = IO.io('https://1aa874b66acb37.app.lhr.life', 
+    socket = IO.io('https://d440be8467599c.app.lhr.life', 
       IO.OptionBuilder().setTransports(['websocket']).build());
     
     socket.onConnect((_) {
