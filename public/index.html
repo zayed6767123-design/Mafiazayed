@@ -4,63 +4,231 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>المافيا | Zayed</title>
-    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="/socket.io/socket.io.js"></script>
+    
     <style>
-        :root { --bg: #000; --card: #171717; --primary: #90002F; --gold: #FFC928; --text: #FFF; --text2: #A6A6A6; }
-        * { box-sizing: border-box; font-family: 'Almarai', sans-serif; -webkit-tap-highlight-color: transparent; outline: none; }
-        body { background: var(--bg); background-image: radial-gradient(circle at 50% 80%, #2a000e 0%, #000 60%); color: var(--text); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
-        .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; }
+        :root { 
+            --bg: #000; --card: #171717; --primary: #90002F; --gold: #FFC928; --text: #FFF; --text2: #A6A6A6; 
+            --font-family: 'Almarai', sans-serif;
+        }
+        body.lang-en { --font-family: 'Montserrat', sans-serif; direction: ltr; }
+        * { box-sizing: border-box; font-family: var(--font-family); -webkit-tap-highlight-color: transparent; outline: none; }
+        body { background: var(--bg); background-image: radial-gradient(circle at 50% 80%, #2a000e 0%, #000 60%); color: var(--text); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; transition: 0.3s; }
+        
+        .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; z-index: 2; }
         .top-logo { width: 160px; height: auto; margin-bottom: 20px; mix-blend-mode: screen; }
+        
+        .top-bar { position: absolute; top: 15px; width: 100%; max-width: 380px; display: flex; justify-content: flex-end; padding: 0 10px; z-index: 10; }
+        .icon-btn { background: rgba(255,255,255,0.1); border: 1px solid #333; color: var(--gold); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
+        
         .card { background: rgba(23,23,23,0.9); padding: 20px; border-radius: 12px; border: 1px solid #333; margin-bottom: 15px; width: 100%; }
         input { width: 100%; padding: 15px; margin-bottom: 15px; background: #0a0a0a; border: 1px solid #333; border-radius: 6px; color: white; font-size: 16px; text-align: right; }
+        body.lang-en input { text-align: left; }
+        
         button { width: 100%; padding: 15px; margin-bottom: 10px; border: none; border-radius: 6px; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-gold { background: var(--gold); color: #000; }
         .btn-red { background: var(--primary); color: #fff; }
         .hidden { display: none !important; }
+        
         .room-code-display { font-size: 18px; color: var(--text2); margin-bottom: 15px; text-align: center; }
         .room-code-display span { color: var(--gold); font-weight: 800; font-size: 30px; display: block; }
         .player-item { background: #222; padding: 10px; margin-bottom: 5px; border-radius: 6px; border-right: 4px solid var(--gold); display: flex; justify-content: space-between; }
-        .snap-btn { position: fixed; bottom: 25px; background: #FFFC00; color: #000; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; border: none; z-index: 10; }
+        body.lang-en .player-item { border-right: none; border-left: 4px solid var(--gold); }
+        
+        .snap-btn { position: fixed; bottom: 25px; background: #FFFC00; color: #000; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; border: none; z-index: 10; cursor: pointer; }
+        
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--card); padding: 25px; border-radius: 12px; width: 90%; max-width: 350px; border: 1px solid var(--gold); }
+        .close-modal { background: var(--primary); color: white; margin-top: 15px; }
+        
+        .reveal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 300; display: flex; align-items: center; justify-content: center; perspective: 1000px; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .reveal-overlay.active { opacity: 1; pointer-events: auto; }
+        .flip-card { width: 300px; height: 450px; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .flip-card.flipped { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; padding: 30px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 0 40px rgba(255,201,40,0.2); border: 2px solid var(--gold); }
+        .card-front { background: linear-gradient(145deg, #171717, #000); }
+        .card-back { background: linear-gradient(145deg, #90002F, #4A0000); transform: rotateY(180deg); color: #fff; }
+        .card-front h2 { color: var(--gold); font-size: 28px; margin-bottom: 20px; }
+        .card-front .q-mark { font-size: 100px; color: rgba(255,201,40,0.2); font-weight: 900; line-height: 1; margin-bottom: 20px; }
+        .reveal-icon { font-size: 70px; margin-bottom: 20px; color: #fff; }
+        .reveal-title { font-size: 32px; font-weight: 800; margin-bottom: 15px; }
+        .reveal-desc { font-size: 16px; color: #ddd; line-height: 1.5; margin-bottom: 25px; }
+        .flip-btn { background: var(--gold); color: #000; padding: 12px 30px; border-radius: 8px; font-weight: 800; font-size: 16px; border: none; cursor: pointer; }
     </style>
 </head>
-<body>
+<body class="lang-ar" dir="rtl">
+
+    <div class="top-bar">
+        <div class="icon-btn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></div>
+    </div>
+
     <div class="container">
         <img src="/logo.png" class="top-logo">
         
         <div id="login-screen" style="width: 100%;">
             <div class="card">
-                <input type="text" id="nameInput" placeholder="اسمك">
-                <button class="btn-gold" onclick="createRoom()">إنشاء غرفة</button>
-                <input type="text" id="codeInput" placeholder="كود الغرفة">
-                <button class="btn-red" onclick="joinRoom()">انضمام</button>
+                <input type="text" id="nameInput" placeholder="اسمك" data-i18n="namePlaceholder">
+                <button class="btn-gold" onclick="createRoom()" data-i18n="createRoomBtn">إنشاء غرفة</button>
+                <input type="text" id="codeInput" placeholder="كود الغرفة" data-i18n="codePlaceholder">
+                <button class="btn-red" onclick="joinRoom()" data-i18n="joinRoomBtn">انضمام</button>
             </div>
         </div>
 
         <div id="lobby-screen" class="hidden" style="width: 100%;">
             <div class="card">
-                <div class="room-code-display">كود الغرفة: <span id="roomCode"></span></div>
+                <div class="room-code-display"><span data-i18n="roomCodeLabel">كود الغرفة</span>: <span id="roomCode"></span></div>
                 <div id="players"></div>
                 <div id="player-status" style="text-align:center; color:var(--gold); margin:15px 0; font-weight:bold;"></div>
-                <button id="startBtn" class="btn-gold hidden" onclick="startGame()">ابدأ اللعبة</button>
-                <button class="btn-red" onclick="leaveRoom()">خروج</button>
+                <button id="startBtn" class="btn-gold hidden" onclick="startGame()" data-i18n="startGameBtn">ابدأ اللعبة</button>
+                <button class="btn-red" onclick="leaveRoom()" data-i18n="leaveRoomBtn">خروج</button>
             </div>
         </div>
     </div>
     
     <button class="snap-btn" onclick="window.open('https://www.snapchat.com/add/t67i9l', '_blank')"><i class="fa-brands fa-snapchat"></i></button>
 
+    <div id="role-reveal" class="reveal-overlay">
+        <div class="flip-card" id="flipCard">
+            <div class="card-front">
+                <div class="q-mark">?</div>
+                <h2 data-i18n="revealTitle">تم توزيع الأدوار</h2>
+                <p data-i18n="revealDesc">اضغط لقلب البطاقة واكتشاف دورك</p>
+                <button class="flip-btn" onclick="flipCard()" data-i18n="flipBtn" style="margin-top:20px;">اكشف دوري</button>
+            </div>
+            <div class="card-back">
+                <div id="reveal-icon" class="reveal-icon fa-solid fa-user-secret"></div>
+                <div id="reveal-title" class="reveal-title">مافيا</div>
+                <div id="reveal-desc" class="reveal-desc">أنت القاتل...</div>
+                <button class="flip-btn" onclick="closeRoleReveal()" data-i18n="understandBtn">فهمت، ابدأ اللعبة</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <h2 data-i18n="settingsTitle" style="color:var(--gold); text-align:center;">الإعدادات</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0; color: #fff;">
+                <span data-i18n="soundLabel">المؤثرات الصوتية:</span>
+                <input type="checkbox" id="soundToggle" checked style="width: 20px; height: 20px;" onchange="toggleSound(this.checked)">
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0; color: #fff;">
+                <span data-i18n="languageLabel">اللغة:</span>
+                <select id="langSelect" onchange="changeLanguage(this.value)" style="padding:10px; border-radius:6px; background:#000; color:#fff; border:1px solid var(--gold);">
+                    <option value="ar">العربية</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <button class="close-modal" onclick="toggleModal('settings-modal')" data-i18n="closeBtn">إغلاق</button>
+        </div>
+    </div>
+
     <script>
+        const translations = {
+            ar: {
+                namePlaceholder: "اسمك", createRoomBtn: "إنشاء غرفة", codePlaceholder: "كود الغرفة", joinRoomBtn: "انضمام",
+                roomCodeLabel: "كود الغرفة", startGameBtn: "ابدأ اللعبة", leaveRoomBtn: "خروج", revealTitle: "تم توزيع الأدوار",
+                revealDesc: "اضغط لقلب البطاقة واكتشاف دورك", flipBtn: "اكشف دوري", understandBtn: "فهمت، ابدأ اللعبة",
+                settingsTitle: "الإعدادات", soundLabel: "المؤثرات الصوتية:", languageLabel: "اللغة:", closeBtn: "إغلاق",
+                needPlayers: "تحتاج لاعبين آخرين للبدء.", ready: "العدد مكتمل! جاهزين.",
+                roles: {
+                    mafia: { name: "مافيا", desc: "أنت القاتل. اختر ضحيتك في الليل بذكاء ولا تكشف نفسك." },
+                    citizen: { name: "مواطن", desc: "أنت بريء. راقب الجميع، استخدم الشات، وصوّت في النهار لاكتشاف المافيا." },
+                    doctor: { name: "طبيب", desc: "أنت المنقذ. اختر شخصاً لحمايته في الليل. تقدر تحمي نفسك!" },
+                    detective: { name: "محقق", desc: "أنت عيون المدينة. تحقق من هوية لاعب واحد كل ليلة." }
+                }
+            },
+            en: {
+                namePlaceholder: "Your Name", createRoomBtn: "Create Room", codePlaceholder: "Room Code", joinRoomBtn: "Join",
+                roomCodeLabel: "Room Code", startGameBtn: "Start Game", leaveRoomBtn: "Leave", revealTitle: "Roles Assigned",
+                revealDesc: "Click to flip the card and reveal your role", flipBtn: "Reveal My Role", understandBtn: "Got it, Start",
+                settingsTitle: "Settings", soundLabel: "Sound Effects:", languageLabel: "Language:", closeBtn: "Close",
+                needPlayers: "Need more players to start.", ready: "Room is full! Ready.",
+                roles: {
+                    mafia: { name: "Mafia", desc: "You are the killer. Choose your victim at night and don't blow your cover." },
+                    citizen: { name: "Citizen", desc: "You are innocent. Watch everyone, use the chat, and vote during the day to find the Mafia." },
+                    doctor: { name: "Doctor", desc: "You are the savior. Choose someone to protect at night. You can save yourself!" },
+                    detective: { name: "Detective", desc: "You are the eyes of the city. Investigate one player every night." }
+                }
+            }
+        };
+
+        let currentLang = 'ar';
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio(); if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            if (type === 'click') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+                gainNode.gain.setValueAtTime(0.3, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now); osc.stop(now + 0.1);
+            } else if (type === 'night') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(150, now); osc.frequency.linearRampToValueAtTime(80, now + 1.5);
+                gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.linearRampToValueAtTime(0.01, now + 1.5);
+                osc.start(now); osc.stop(now + 1.5);
+            } else if (type === 'death') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(100, now); osc.frequency.exponentialRampToValueAtTime(20, now + 0.5);
+                gainNode.gain.setValueAtTime(0.5, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now); osc.stop(now + 0.5);
+            }
+        }
+
+        document.body.addEventListener('click', initAudio, { once: true });
+        document.body.addEventListener('touchstart', initAudio, { once: true });
+
+        function toggleSound(val) { soundEnabled = val; if(val) playSound('click'); }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.body.className = `lang-${lang}`;
+            document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(translations[lang][key]) el.innerText = translations[lang][key];
+            });
+            updatePlayers(currentPlayers);
+            if(myRole && document.getElementById('reveal-title').innerText) {
+                const r = translations[lang].roles[myRole];
+                if (r) {
+                    document.getElementById('reveal-title').innerText = r.name;
+                    document.getElementById('reveal-desc').innerText = r.desc;
+                }
+            }
+        }
+
+        function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
+
         const socket = io(window.location.origin);
         let isHost = false;
         let myId = socket.id;
+        let currentPlayers = [];
+        let myRole = "";
 
         socket.on('connect', () => { myId = socket.id; });
 
+        // حفظ الاسم في المتصفح عشان ميتنسيش
+        const savedName = localStorage.getItem('mafia_player_name');
+        if (savedName) document.getElementById('nameInput').value = savedName;
+
         function createRoom() {
             const name = document.getElementById('nameInput').value;
-            if(!name) return alert("اكتب اسمك!");
+            if(!name) return alert(currentLang === 'ar' ? "اكتب اسمك!" : "Enter your name!");
+            localStorage.setItem('mafia_player_name', name);
+            playSound('click');
             socket.emit('create_room', {name}, (res) => {
                 if(res.ok) { isHost = true; showLobby(res.code, res.players); }
             });
@@ -69,7 +237,9 @@
         function joinRoom() {
             const name = document.getElementById('nameInput').value;
             const code = document.getElementById('codeInput').value;
-            if(!name || !code) return alert("اكتب اسمك والكود!");
+            if(!name || !code) return alert(currentLang === 'ar' ? "اكتب اسمك والكود!" : "Enter name and code!");
+            localStorage.setItem('mafia_player_name', name);
+            playSound('click');
             socket.emit('join_room', {name, code}, (res) => {
                 if(res.ok) { isHost = false; showLobby(res.code, res.players); } 
                 else { alert(res.error); }
@@ -89,6 +259,7 @@
         });
 
         function updatePlayers(players) {
+            currentPlayers = players;
             const div = document.getElementById('players');
             const statusDiv = document.getElementById('player-status');
             div.innerHTML = '';
@@ -96,31 +267,52 @@
             const uniquePlayers = [];
             const map = new Map();
             for (const item of players) {
-                if(!map.has(item.id)){
-                    map.set(item.id, true);
-                    uniquePlayers.push(item);
-                }
+                if(!map.has(item.id)){ map.set(item.id, true); uniquePlayers.push(item); }
             }
 
             uniquePlayers.forEach(p => {
-                div.innerHTML += `<div class="player-item"><span>${p.name} ${p.id === myId ? '(أنت)' : ''}</span></div>`;
+                div.innerHTML += `<div class="player-item"><span>${p.name} ${p.id === myId ? (currentLang === 'ar' ? '(أنت)' : '(You)') : ''}</span></div>`;
             });
             
             const count = uniquePlayers.length;
+            const t = translations[currentLang];
+            
             if (count < 4) {
-                statusDiv.innerHTML = `تحتاج <strong style="color:#fff;">${4 - count}</strong> لاعبين آخرين للبدء.`;
+                statusDiv.innerHTML = `${t.needPlayers} (${4 - count})`;
                 document.getElementById('startBtn').classList.add('hidden');
             } else {
-                statusDiv.innerHTML = `العدد مكتمل! جاهزين.`;
+                statusDiv.innerHTML = t.ready;
                 if(isHost) document.getElementById('startBtn').classList.remove('hidden');
             }
         }
 
-        function startGame() { socket.emit('start_game'); }
-        function leaveRoom() { socket.emit('leave_room'); location.reload(); }
+        function startGame() { playSound('click'); socket.emit('start_game'); }
+        function leaveRoom() { playSound('click'); socket.emit('leave_room'); location.reload(); }
         
         socket.on('error_msg', (msg) => { alert(msg); });
+
+        socket.on('role_assigned', (data) => {
+            myRole = data.role;
+            const r = translations[currentLang].roles[data.role];
+            const roleData = { mafia: { icon: 'fa-user-secret' }, citizen: { icon: 'fa-user' }, doctor: { icon: 'fa-user-doctor' }, detective: { icon: 'fa-magnifying-glass' } };
+            const rd = roleData[data.role];
+            
+            document.getElementById('reveal-title').innerText = r.name;
+            document.getElementById('reveal-icon').className = `fa-solid ${rd.icon} reveal-icon`;
+            
+            let desc = r.desc;
+            if (data.teammates && data.teammates.length > 0) {
+                desc += `<br><br><strong style="color: #FFC928;">${currentLang === 'ar' ? 'شركاؤك:' : 'Teammates:'} ${data.teammates.join('، ')}</strong>`;
+            }
+            document.getElementById('reveal-desc').innerHTML = desc;
+            
+            document.getElementById('flipCard').classList.remove('flipped');
+            document.getElementById('role-reveal').classList.add('active');
+            playSound('night');
+        });
+
+        function flipCard() { playSound('click'); document.getElementById('flipCard').classList.add('flipped'); }
+        function closeRoleReveal() { playSound('click'); document.getElementById('role-reveal').classList.remove('active'); }
     </script>
 </body>
 </html>
-// Update
