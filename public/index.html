@@ -1,4 +1,4 @@
-ط<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -6,6 +6,7 @@
     <title>المافيا | Zayed</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- أيقونات FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="/socket.io/socket.io.js"></script>
     
@@ -21,15 +22,15 @@
         .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; z-index: 2; }
         .top-logo { width: 160px; height: auto; margin-bottom: 20px; mix-blend-mode: screen; }
         
-        /* الشريط العلوي (بيت + إعدادات) */
+        /* الشريط العلوي */
         .top-bar { position: absolute; top: 15px; width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; z-index: 10; }
         .icon-btn { background: rgba(255,255,255,0.1); border: 1px solid #333; color: var(--gold); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transition: 0.3s; }
         .icon-btn:hover { background: var(--gold); color: #000; }
         
         .card { background: rgba(23,23,23,0.9); padding: 20px; border-radius: 12px; border: 1px solid #333; margin-bottom: 15px; width: 100%; }
         
-        input { width: 100%; padding: 15px; margin-bottom: 15px; background: #0a0a0a; border: 1px solid #333; border-radius: 6px; color: white; font-size: 16px; text-align: right; }
-        body.lang-en input { text-align: left; }
+        /* الإدخال: ضفنا dir="auto" عشان يظبط العربي والإنجليزي */
+        input { width: 100%; padding: 15px; margin-bottom: 15px; background: #0a0a0a; border: 1px solid #333; border-radius: 6px; color: white; font-size: 16px; }
         
         button { width: 100%; padding: 15px; margin-bottom: 10px; border: none; border-radius: 6px; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; }
         .btn-gold { background: var(--gold); color: #000; }
@@ -38,19 +39,18 @@
         
         .room-code-display { font-size: 18px; color: var(--text2); margin-bottom: 15px; text-align: center; }
         .room-code-display span { color: var(--gold); font-weight: 800; font-size: 30px; display: block; }
+        
+        /* أسماء اللاعبين: ضفنا dir="auto" */
         .player-item { background: #222; padding: 10px; margin-bottom: 5px; border-radius: 6px; border-right: 4px solid var(--gold); display: flex; justify-content: space-between; }
         body.lang-en .player-item { border-right: none; border-left: 4px solid var(--gold); }
         
-        /* زر السناب */
         .snap-btn { position: fixed; bottom: 25px; background: #FFFC00; color: #000; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; border: none; z-index: 10; cursor: pointer; }
         
-        /* النوافذ المنبثقة (Modal) */
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; }
         .modal.active { opacity: 1; pointer-events: auto; }
         .modal-content { background: var(--card); padding: 25px; border-radius: 12px; width: 90%; max-width: 350px; border: 1px solid var(--gold); text-align: center; }
         .close-modal { background: var(--primary); color: white; margin-top: 15px; }
         
-        /* كارت كشف الدور 3D */
         .reveal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 300; display: flex; align-items: center; justify-content: center; perspective: 1000px; opacity: 0; pointer-events: none; transition: 0.3s; }
         .reveal-overlay.active { opacity: 1; pointer-events: auto; }
         .flip-card { width: 300px; height: 450px; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
@@ -68,26 +68,25 @@
 </head>
 <body class="lang-ar" dir="rtl">
 
-    <!-- الشريط العلوي -->
     <div class="top-bar">
-        <div class="icon-btn hidden" id="homeBtn" onclick="leaveRoom()"><i class="fa-solid fa-house"></i></div>
-        <div class="icon-btn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></div>
+        <!-- استخدمنا إيموجي بدل الأيقونات عشان نضمن إنها تظهر -->
+        <div class="icon-btn hidden" id="homeBtn" onclick="leaveRoom()">🏠</div>
+        <div class="icon-btn" onclick="toggleModal('settings-modal')">⚙️</div>
     </div>
 
     <div class="container">
         <img src="/logo.png" class="top-logo">
         
-        <!-- شاشة الدخول -->
         <div id="login-screen" style="width: 100%;">
             <div class="card">
-                <input type="text" id="nameInput" placeholder="اسمك" data-i18n="namePlaceholder">
+                <!-- ضفنا dir="auto" هنا -->
+                <input type="text" id="nameInput" placeholder="اسمك" data-i18n="namePlaceholder" dir="auto">
                 <button class="btn-gold" onclick="createRoom()" data-i18n="createRoomBtn">إنشاء غرفة</button>
-                <input type="text" id="codeInput" placeholder="كود الغرفة" data-i18n="codePlaceholder">
+                <input type="text" id="codeInput" placeholder="كود الغرفة" data-i18n="codePlaceholder" dir="auto">
                 <button class="btn-red" onclick="joinRoom()" data-i18n="joinRoomBtn">انضمام</button>
             </div>
         </div>
 
-        <!-- شاشة اللوبي -->
         <div id="lobby-screen" class="hidden" style="width: 100%;">
             <div class="card">
                 <div class="room-code-display"><span data-i18n="roomCodeLabel">كود الغرفة</span>: <span id="roomCode"></span></div>
@@ -98,24 +97,17 @@
         </div>
     </div>
     
-    <!-- زر السناب -->
-    <button class="snap-btn" onclick="toggleModal('snap-modal')"><i class="fa-brands fa-snapchat"></i></button>
+    <button class="snap-btn" onclick="toggleModal('snap-modal')">👻</button>
 
-    <!-- نافذة السناب -->
     <div id="snap-modal" class="modal">
         <div class="modal-content">
-            <i class="fa-brands fa-snapchat" style="font-size: 60px; color: #FFFC00; margin-bottom: 15px;"></i>
             <h2 style="color: var(--gold); margin-top: 0;" data-i18n="snapTitle">اقتراحات؟</h2>
             <p style="color: #ccc; font-size: 15px; margin-bottom: 20px;" data-i18n="snapDesc">إذا عندك أي اقتراحات أو ملاحظات، تقدر تتواصل معي على السناب شات.</p>
-            
-            <!-- رابط الحساب -->
-            <a href="https://www.snapchat.com/add/t67i9l" target="_blank" style="display: inline-block; font-size: 26px; color: var(--gold); font-weight: bold; text-decoration: none; border-bottom: 2px dashed var(--gold); padding-bottom: 5px; margin-bottom: 20px;">t67i9l</a>
-            
+            <a href="https://www.snapchat.com/add/t67i9l" target="_blank" style="display: inline-block; font-size: 26px; color: var(--gold); font-weight: bold; text-decoration: none; border-bottom: 2px dashed var(--gold); padding-bottom: 5px; margin-bottom: 20px;" dir="ltr">t67i9l</a>
             <button class="close-modal" onclick="toggleModal('snap-modal')" data-i18n="closeBtn">إغلاق</button>
         </div>
     </div>
 
-    <!-- شاشة كشف الدور -->
     <div id="role-reveal" class="reveal-overlay">
         <div class="flip-card" id="flipCard">
             <div class="card-front">
@@ -125,7 +117,7 @@
                 <button class="flip-btn" onclick="flipCard()" data-i18n="flipBtn" style="margin-top:20px;">اكشف دوري</button>
             </div>
             <div class="card-back">
-                <div id="reveal-icon" class="reveal-icon fa-solid fa-user-secret"></div>
+                <div id="reveal-icon" class="reveal-icon"></div>
                 <div id="reveal-title" class="reveal-title">مافيا</div>
                 <div id="reveal-desc" class="reveal-desc">أنت القاتل...</div>
                 <button class="flip-btn" onclick="closeRoleReveal()" data-i18n="understandBtn">فهمت، ابدأ اللعبة</button>
@@ -133,7 +125,6 @@
         </div>
     </div>
 
-    <!-- نافذة الإعدادات -->
     <div id="settings-modal" class="modal">
         <div class="modal-content">
             <h2 data-i18n="settingsTitle" style="color:var(--gold); text-align:center;">الإعدادات</h2>
@@ -153,7 +144,6 @@
     </div>
 
     <script>
-        // قاموس الترجمة
         const translations = {
             ar: {
                 namePlaceholder: "اسمك", createRoomBtn: "إنشاء غرفة", codePlaceholder: "كود الغرفة", joinRoomBtn: "انضمام",
@@ -163,10 +153,10 @@
                 snapTitle: "اقتراحات؟", snapDesc: "إذا عندك أي اقتراحات أو ملاحظات، تقدر تتواصل معي على السناب شات.",
                 needPlayers: "تحتاج لاعبين آخرين للبدء.", ready: "العدد مكتمل! جاهزين.",
                 roles: {
-                    mafia: { name: "مافيا", desc: "أنت القاتل. اختر ضحيتك في الليل بذكاء ولا تكشف نفسك." },
-                    citizen: { name: "مواطن", desc: "أنت بريء. راقب الجميع، استخدم الشات، وصوّت في النهار لاكتشاف المافيا." },
-                    doctor: { name: "طبيب", desc: "أنت المنقذ. اختر شخصاً لحمايته في الليل. تقدر تحمي نفسك!" },
-                    detective: { name: "محقق", desc: "أنت عيون المدينة. تحقق من هوية لاعب واحد كل ليلة." }
+                    mafia: { name: "مافيا", desc: "أنت القاتل. اختر ضحيتك في الليل بذكاء ولا تكشف نفسك.", icon: "🕵️" },
+                    citizen: { name: "مواطن", desc: "أنت بريء. راقب الجميع، استخدم الشات، وصوّت في النهار لاكتشاف المافيا.", icon: "🧑‍🌾" },
+                    doctor: { name: "طبيب", desc: "أنت المنقذ. اختر شخصاً لحمايته في الليل. تقدر تحمي نفسك!", icon: "🧑‍⚕️" },
+                    detective: { name: "محقق", desc: "أنت عيون المدينة. تحقق من هوية لاعب واحد كل ليلة.", icon: "🔍" }
                 }
             },
             en: {
@@ -177,15 +167,16 @@
                 snapTitle: "Suggestions?", snapDesc: "If you have any suggestions or feedback, feel free to contact me on Snapchat.",
                 needPlayers: "Need more players to start.", ready: "Room is full! Ready.",
                 roles: {
-                    mafia: { name: "Mafia", desc: "You are the killer. Choose your victim at night and don't blow your cover." },
-                    citizen: { name: "Citizen", desc: "You are innocent. Watch everyone, use the chat, and vote during the day to find the Mafia." },
-                    doctor: { name: "Doctor", desc: "You are the savior. Choose someone to protect at night. You can save yourself!" },
-                    detective: { name: "Detective", desc: "You are the eyes of the city. Investigate one player every night." }
+                    mafia: { name: "Mafia", desc: "You are the killer. Choose your victim at night and don't blow your cover.", icon: "🕵️" },
+                    citizen: { name: "Citizen", desc: "You are innocent. Watch everyone, use the chat, and vote during the day to find the Mafia.", icon: "🧑‍🌾" },
+                    doctor: { name: "Doctor", desc: "You are the savior. Choose someone to protect at night. You can save yourself!", icon: "🧑‍⚕️" },
+                    detective: { name: "Detective", desc: "You are the eyes of the city. Investigate one player every night.", icon: "🔍" }
                 }
             }
         };
 
-        let currentLang = 'ar';
+        // بنقرا اللغة المحفوظة أو بنحط العربي
+        let currentLang = localStorage.getItem('mafia_lang') || 'ar';
         let soundEnabled = true;
         let audioCtx = null;
 
@@ -221,16 +212,16 @@
 
         function toggleSound(val) { soundEnabled = val; if(val) playSound('click'); }
 
-        // دالة تغيير اللغة (تم إصلاحها عشان تغير الـ placeholder كمان)
+        // تم إصلاح الدالة دي عشان تحفظ اللغة
         function changeLanguage(lang) {
             currentLang = lang;
+            localStorage.setItem('mafia_lang', lang); // حفظ اللغة
             document.body.className = `lang-${lang}`;
             document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
             
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if(translations[lang][key]) {
-                    // لو العنصر ده مربع إدخال، بنغير الـ placeholder
                     if (el.tagName === 'INPUT') {
                         el.placeholder = translations[lang][key];
                     } else {
@@ -249,6 +240,15 @@
             }
         }
 
+        // بنشغل اللغة أول ما الصفحة تفتح
+        window.onload = () => {
+            changeLanguage(currentLang);
+            document.getElementById('langSelect').value = currentLang;
+            
+            const savedName = localStorage.getItem('mafia_player_name');
+            if (savedName) document.getElementById('nameInput').value = savedName;
+        };
+
         function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
 
         const socket = io(window.location.origin);
@@ -258,9 +258,6 @@
         let myRole = "";
 
         socket.on('connect', () => { myId = socket.id; });
-
-        const savedName = localStorage.getItem('mafia_player_name');
-        if (savedName) document.getElementById('nameInput').value = savedName;
 
         function createRoom() {
             const name = document.getElementById('nameInput').value;
@@ -287,7 +284,7 @@
         function showLobby(code, players) {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('lobby-screen').classList.remove('hidden');
-            document.getElementById('homeBtn').classList.remove('hidden'); // إظهار زرار البيت
+            document.getElementById('homeBtn').classList.remove('hidden');
             document.getElementById('roomCode').innerText = code;
             updatePlayers(players);
         }
@@ -310,7 +307,8 @@
             }
 
             uniquePlayers.forEach(p => {
-                div.innerHTML += `<div class="player-item"><span>${p.name} ${p.id === myId ? (currentLang === 'ar' ? '(أنت)' : '(You)') : ''}</span></div>`;
+                // ضفنا dir="auto" هنا كمان عشان الأسماء تترتب صح
+                div.innerHTML += `<div class="player-item"><span dir="auto">${p.name} ${p.id === myId ? (currentLang === 'ar' ? '(أنت)' : '(You)') : ''}</span></div>`;
             });
             
             const count = uniquePlayers.length;
@@ -330,7 +328,7 @@
         function leaveRoom() { 
             playSound('click'); 
             socket.emit('leave_room'); 
-            location.reload(); 
+            location.reload(); // هنا الريفريش هيرجع اللغة اللي إحنا حافظينها
         }
         
         socket.on('error_msg', (msg) => { alert(msg); });
@@ -338,11 +336,9 @@
         socket.on('role_assigned', (data) => {
             myRole = data.role;
             const r = translations[currentLang].roles[data.role];
-            const roleData = { mafia: { icon: 'fa-user-secret' }, citizen: { icon: 'fa-user' }, doctor: { icon: 'fa-user-doctor' }, detective: { icon: 'fa-magnifying-glass' } };
-            const rd = roleData[data.role];
             
             document.getElementById('reveal-title').innerText = r.name;
-            document.getElementById('reveal-icon').className = `fa-solid ${rd.icon} reveal-icon`;
+            document.getElementById('reveal-icon').innerText = r.icon;
             
             let desc = r.desc;
             if (data.teammates && data.teammates.length > 0) {
