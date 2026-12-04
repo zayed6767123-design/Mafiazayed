@@ -6,16 +6,21 @@
     <title>المافيا | Zayed</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
-    <!-- أيقونات FontAwesome -->
+    <!-- رجعنا أيقونات المافيا الأصلية -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="/socket.io/socket.io.js"></script>
     
     <style>
+        /* السر هنا: سرنا نخلي الخط الإنجليزي ياخد العربي معاه كخط احتياطي */
         :root { 
             --bg: #000; --card: #171717; --primary: #90002F; --gold: #FFC928; --text: #FFF; --text2: #A6A6A6; 
             --font-family: 'Almarai', sans-serif;
         }
-        body.lang-en { --font-family: 'Montserrat', sans-serif; direction: ltr; }
+        body.lang-en { 
+            --font-family: 'Montserrat', 'Almarai', sans-serif; /* لو الكلمة عربي، هيستخدم Almarai */
+            direction: ltr; 
+        }
+        
         * { box-sizing: border-box; font-family: var(--font-family); -webkit-tap-highlight-color: transparent; outline: none; }
         body { background: var(--bg); background-image: radial-gradient(circle at 50% 80%, #2a000e 0%, #000 60%); color: var(--text); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; transition: 0.3s; }
         
@@ -29,7 +34,6 @@
         
         .card { background: rgba(23,23,23,0.9); padding: 20px; border-radius: 12px; border: 1px solid #333; margin-bottom: 15px; width: 100%; }
         
-        /* الإدخال: ضفنا dir="auto" عشان يظبط العربي والإنجليزي */
         input { width: 100%; padding: 15px; margin-bottom: 15px; background: #0a0a0a; border: 1px solid #333; border-radius: 6px; color: white; font-size: 16px; }
         
         button { width: 100%; padding: 15px; margin-bottom: 10px; border: none; border-radius: 6px; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; }
@@ -40,7 +44,6 @@
         .room-code-display { font-size: 18px; color: var(--text2); margin-bottom: 15px; text-align: center; }
         .room-code-display span { color: var(--gold); font-weight: 800; font-size: 30px; display: block; }
         
-        /* أسماء اللاعبين: ضفنا dir="auto" */
         .player-item { background: #222; padding: 10px; margin-bottom: 5px; border-radius: 6px; border-right: 4px solid var(--gold); display: flex; justify-content: space-between; }
         body.lang-en .player-item { border-right: none; border-left: 4px solid var(--gold); }
         
@@ -69,9 +72,9 @@
 <body class="lang-ar" dir="rtl">
 
     <div class="top-bar">
-        <!-- استخدمنا إيموجي بدل الأيقونات عشان نضمن إنها تظهر -->
-        <div class="icon-btn hidden" id="homeBtn" onclick="leaveRoom()">🏠</div>
-        <div class="icon-btn" onclick="toggleModal('settings-modal')">⚙️</div>
+        <!-- رجعنا الأيقونات الأصلية -->
+        <div class="icon-btn hidden" id="homeBtn" onclick="leaveRoom()"><i class="fa-solid fa-house"></i></div>
+        <div class="icon-btn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></div>
     </div>
 
     <div class="container">
@@ -79,7 +82,6 @@
         
         <div id="login-screen" style="width: 100%;">
             <div class="card">
-                <!-- ضفنا dir="auto" هنا -->
                 <input type="text" id="nameInput" placeholder="اسمك" data-i18n="namePlaceholder" dir="auto">
                 <button class="btn-gold" onclick="createRoom()" data-i18n="createRoomBtn">إنشاء غرفة</button>
                 <input type="text" id="codeInput" placeholder="كود الغرفة" data-i18n="codePlaceholder" dir="auto">
@@ -97,7 +99,8 @@
         </div>
     </div>
     
-    <button class="snap-btn" onclick="toggleModal('snap-modal')">👻</button>
+    <!-- رجعنا أيقونة السناب الأصلية -->
+    <button class="snap-btn" onclick="toggleModal('snap-modal')"><i class="fa-brands fa-snapchat"></i></button>
 
     <div id="snap-modal" class="modal">
         <div class="modal-content">
@@ -153,10 +156,10 @@
                 snapTitle: "اقتراحات؟", snapDesc: "إذا عندك أي اقتراحات أو ملاحظات، تقدر تتواصل معي على السناب شات.",
                 needPlayers: "تحتاج لاعبين آخرين للبدء.", ready: "العدد مكتمل! جاهزين.",
                 roles: {
-                    mafia: { name: "مافيا", desc: "أنت القاتل. اختر ضحيتك في الليل بذكاء ولا تكشف نفسك.", icon: "🕵️" },
-                    citizen: { name: "مواطن", desc: "أنت بريء. راقب الجميع، استخدم الشات، وصوّت في النهار لاكتشاف المافيا.", icon: "🧑‍🌾" },
-                    doctor: { name: "طبيب", desc: "أنت المنقذ. اختر شخصاً لحمايته في الليل. تقدر تحمي نفسك!", icon: "🧑‍⚕️" },
-                    detective: { name: "محقق", desc: "أنت عيون المدينة. تحقق من هوية لاعب واحد كل ليلة.", icon: "🔍" }
+                    mafia: { name: "مافيا", desc: "أنت القاتل. اختر ضحيتك في الليل بذكاء ولا تكشف نفسك.", icon: "fa-user-secret" },
+                    citizen: { name: "مواطن", desc: "أنت بريء. راقب الجميع، استخدم الشات، وصوّت في النهار لاكتشاف المافيا.", icon: "fa-user" },
+                    doctor: { name: "طبيب", desc: "أنت المنقذ. اختر شخصاً لحمايته في الليل. تقدر تحمي نفسك!", icon: "fa-user-doctor" },
+                    detective: { name: "محقق", desc: "أنت عيون المدينة. تحقق من هوية لاعب واحد كل ليلة.", icon: "fa-magnifying-glass" }
                 }
             },
             en: {
@@ -167,15 +170,14 @@
                 snapTitle: "Suggestions?", snapDesc: "If you have any suggestions or feedback, feel free to contact me on Snapchat.",
                 needPlayers: "Need more players to start.", ready: "Room is full! Ready.",
                 roles: {
-                    mafia: { name: "Mafia", desc: "You are the killer. Choose your victim at night and don't blow your cover.", icon: "🕵️" },
-                    citizen: { name: "Citizen", desc: "You are innocent. Watch everyone, use the chat, and vote during the day to find the Mafia.", icon: "🧑‍🌾" },
-                    doctor: { name: "Doctor", desc: "You are the savior. Choose someone to protect at night. You can save yourself!", icon: "🧑‍⚕️" },
-                    detective: { name: "Detective", desc: "You are the eyes of the city. Investigate one player every night.", icon: "🔍" }
+                    mafia: { name: "Mafia", desc: "You are the killer. Choose your victim at night and don't blow your cover.", icon: "fa-user-secret" },
+                    citizen: { name: "Citizen", desc: "You are innocent. Watch everyone, use the chat, and vote during the day to find the Mafia.", icon: "fa-user" },
+                    doctor: { name: "Doctor", desc: "You are the savior. Choose someone to protect at night. You can save yourself!", icon: "fa-user-doctor" },
+                    detective: { name: "Detective", desc: "You are the eyes of the city. Investigate one player every night.", icon: "fa-magnifying-glass" }
                 }
             }
         };
 
-        // بنقرا اللغة المحفوظة أو بنحط العربي
         let currentLang = localStorage.getItem('mafia_lang') || 'ar';
         let soundEnabled = true;
         let audioCtx = null;
@@ -212,10 +214,9 @@
 
         function toggleSound(val) { soundEnabled = val; if(val) playSound('click'); }
 
-        // تم إصلاح الدالة دي عشان تحفظ اللغة
         function changeLanguage(lang) {
             currentLang = lang;
-            localStorage.setItem('mafia_lang', lang); // حفظ اللغة
+            localStorage.setItem('mafia_lang', lang);
             document.body.className = `lang-${lang}`;
             document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
             
@@ -240,11 +241,9 @@
             }
         }
 
-        // بنشغل اللغة أول ما الصفحة تفتح
         window.onload = () => {
             changeLanguage(currentLang);
             document.getElementById('langSelect').value = currentLang;
-            
             const savedName = localStorage.getItem('mafia_player_name');
             if (savedName) document.getElementById('nameInput').value = savedName;
         };
@@ -307,7 +306,6 @@
             }
 
             uniquePlayers.forEach(p => {
-                // ضفنا dir="auto" هنا كمان عشان الأسماء تترتب صح
                 div.innerHTML += `<div class="player-item"><span dir="auto">${p.name} ${p.id === myId ? (currentLang === 'ar' ? '(أنت)' : '(You)') : ''}</span></div>`;
             });
             
@@ -324,13 +322,7 @@
         }
 
         function startGame() { playSound('click'); socket.emit('start_game'); }
-        
-        function leaveRoom() { 
-            playSound('click'); 
-            socket.emit('leave_room'); 
-            location.reload(); // هنا الريفريش هيرجع اللغة اللي إحنا حافظينها
-        }
-        
+        function leaveRoom() { playSound('click'); socket.emit('leave_room'); location.reload(); }
         socket.on('error_msg', (msg) => { alert(msg); });
 
         socket.on('role_assigned', (data) => {
@@ -338,7 +330,8 @@
             const r = translations[currentLang].roles[data.role];
             
             document.getElementById('reveal-title').innerText = r.name;
-            document.getElementById('reveal-icon').innerText = r.icon;
+            // رجعنا الأيقونة الأصلية
+            document.getElementById('reveal-icon').innerHTML = `<i class="fa-solid ${r.icon}"></i>`;
             
             let desc = r.desc;
             if (data.teammates && data.teammates.length > 0) {
