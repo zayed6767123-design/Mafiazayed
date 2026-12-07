@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { customAlphabet } from "nanoid";
 import path from "path";
-import fs from "fs";
+import mongoose from "mongoose";
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -13,58 +13,108 @@ const app = express();
 const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: { origin: "*" } });
 
-app.use(express.json({ limit: '10mb' })); // زيادة الحجم عشان الصور
+app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
-// --- قاعدة البيانات البسيطة (JSON) ---
-const DB_FILE = path.join(__dirname, 'db.json');
-let db = { users: {} };
-
-if (fs.existsSync(DB_FILE)) {
-    try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { console.log("DB Error", e); }
+// --- الاتصال بقاعدة البيانات MongoDB ---
+const MONGO_URI = process.env.MONGO_URI;
+if (MONGO_URI) {
+    mongoose.connect(MONGO_URI).then(() => console.log("MongoDB Connected!")).catch(err => console.log("DB Error:", err));
+} else {
+    console.log("WARNING: No MONGO_URI provided. Accounts will not be saved.");
 }
 
-function saveDB() {
-    try {
-        fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
-    } catch(e) { console.log("Error saving DB", e); }
-}
+const userSchema = new mongoose.Schema({
+    username: { type: String, required: true, unique: true },
+    password: { type: String, required: true },
+    avatar: { type: String, default: 'https://cdn-icons-png.flaticon.com/512/149/149071.png' },
+    friends: { type: [String], default: [] }
+});
+const User = mongoose.model('User', userSchema);
 
 // API Routes
-app.post('/api/register', (req, res) => {
+app.post('/api/register', async (req, res) => {
     const { username, password, avatar } = req.body;
     if (!username || !password) return res.status(400).json({ error: "اكتب اسم المستخدم والباسورد" });
-    if (db.users[username]) return res.status(400).json({ error: "اسم المستخدم محجوز!" });
-
-    db.users[username] = { username, password, avatar: avatar || 'https://cdn-icons-png.flaticon.com/512/149/149071.png', friends: [] };
-    saveDB();
-    res.json({ ok: true, user: db.users[username] });
+    try {
+        const existingUser = await User.findOne({ username });
+        if (existingUser) return res.status(400).json({ error: "اسم المستخدم محجوز!" });
+        const newUser = new User({ username, password, avatar });
+        await newUser.save();
+        res.json({ ok: true, user: newUser });
+    } catch (err) { res.status(500).json({ error: "خطأ في السيرفر" }); }
 });
 
-app.post('/api/login', (req, res) => {
+app.post('/api/login', async (req, res) => {
     const { username, password } = req.body;
-    const user = db.users[username];
-    if (!user || user.password !== password) return res.status(400).json({ error: "بيانات الدخول غلط!" });
-    res.json({ ok: true, user });
+    try {
+        const user = await User.findOne({ username, password });
+        if (!user) return res.status(400).json({ error: "بيانات الدخول غلط!" });
+        res.json({ ok: true, user });
+    } catch (err) { res.status(500).json({ error: "خطأ في السيرفر" }); }
 });
 
-// --- إدارة اللعبة ---
+// --- إدارة اللعبة والأصدقاء ---
 const rooms = new Map();
+const onlineUsers = new Map(); // لتتبع مين متصل
 const makeCode = customAlphabet('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 5);
 
 io.on("connection", (socket) => {
-    socket.on("user_connected", (username) => {
+    socket.on("user_connected", async (username) => {
         socket.data.username = username;
-        // تحديث الحالة
+        onlineUsers.set(username, socket.id);
+        socket.broadcast.emit("friend_status_update", { username, online: true });
     });
 
-    socket.on("search_users", (query, cb) => {
+    socket.on("search_users", async (query, cb) => {
         if (!query) return cb([]);
-        const results = Object.keys(db.users)
-            .filter(u => u.toLowerCase().includes(query.toLowerCase()) && u !== socket.data.username)
-            .map(u => ({ username: u, avatar: db.users[u].avatar }));
-        cb(results);
+        try {
+            const results = await User.find({
+                username: { $regex: query, $options: 'i' },
+                username: { $ne: socket.data.username }
+            }).limit(10);
+            cb(results.map(u => ({ 
+                username: u.username, 
+                avatar: u.avatar,
+                online: onlineUsers.has(u.username)
+            })));
+        } catch(err) { cb([]); }
+    });
+
+    socket.on("get_my_friends", async (cb) => {
+        try {
+            const user = await User.findOne({ username: socket.data.username });
+            if(!user) return cb([]);
+            
+            // جلب بيانات الأصدقاء
+            const friendsData = await Promise.all(user.friends.map(async (fName) => {
+                const fUser = await User.findOne({ username: fName });
+                return fUser ? {
+                    username: fUser.username,
+                    avatar: fUser.avatar,
+                    online: onlineUsers.has(fUser.username)
+                } : null;
+            }));
+            cb(friendsData.filter(f => f !== null));
+        } catch(err) { cb([]); }
+    });
+
+    socket.on("add_friend", async (targetUsername, cb) => {
+        try {
+            const myUser = await User.findOne({ username: socket.data.username });
+            if(myUser.friends.includes(targetUsername)) return cb({ error: "الصديق موجود بالفعل" });
+            
+            await User.updateOne({ username: socket.data.username }, { $push: { friends: targetUsername } });
+            cb({ ok: true });
+        } catch(err) { cb({ error: "حدث خطأ" }); }
+    });
+
+    socket.on("private_message", ({ to, text, senderName }) => {
+        const targetSocketId = onlineUsers.get(to);
+        if (targetSocketId) {
+            io.to(targetSocketId).emit("private_message", { from: senderName, text });
+        }
     });
 
     socket.on("create_room", ({ username, avatar }, cb) => {
@@ -79,7 +129,7 @@ io.on("connection", (socket) => {
         const room = rooms.get(code.toUpperCase());
         if (!room) return cb({ error: "الغرفة غير موجودة" });
         if (room.state !== "lobby") return cb({ error: "اللعبة بدأت بالفعل" });
-        if (room.players.length >= 14) return cb({ error: "الغرفة ممتلئة (الحد الأقصى 14)" });
+        if (room.players.length >= 14) return cb({ error: "الغرفة ممتلئة" });
         
         room.players.push({ id: socket.id, name: username, avatar, role: null, isAlive: true });
         socket.join(room.code); socket.data.roomCode = room.code;
@@ -153,6 +203,10 @@ io.on("connection", (socket) => {
     });
 
     socket.on("disconnect", () => {
+        if (socket.data.username) {
+            onlineUsers.delete(socket.data.username);
+            socket.broadcast.emit("friend_status_update", { username: socket.data.username, online: false });
+        }
         const room = rooms.get(socket.data.roomCode);
         if (room) {
             room.players = room.players.filter(p => p.id !== socket.id);
