@@ -20,11 +20,8 @@ app.get('/', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.
 const MONGO_URI = process.env.MONGO_URI;
 if (MONGO_URI) {
     mongoose.connect(MONGO_URI).then(() => console.log("MongoDB Connected!")).catch(err => console.log("DB Error:", err));
-} else {
-    console.log("WARNING: No MONGO_URI provided.");
 }
 
-// إضافة اسم العرض وتاريخ تغيير اليوزر
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     displayName: { type: String, required: true },
@@ -35,13 +32,18 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', userSchema);
 
-// API Routes
+// دالة للتحقق من صحة اليوزر (إنجليزي وأرقام بس)
+const isValidUsername = (username) => /^[a-zA-Z0-9_]{3,15}$/.test(username);
+
 app.post('/api/register', async (req, res) => {
-    const { username, password, avatar } = req.body;
-    if (!username || !password) return res.status(400).json({ error: "اكتب اسم المستخدم والباسورد" });
     try {
+        const { username, password, avatar } = req.body;
+        if (!username || !password) return res.status(400).json({ error: "اكتب الاسم والباسورد" });
+        if (!isValidUsername(username)) return res.status(400).json({ error: "اسم المستخدم لازم يكون إنجليزي وأرقام (3-15 حرف)" });
+        
         const existingUser = await User.findOne({ username });
         if (existingUser) return res.status(400).json({ error: "اسم المستخدم محجوز!" });
+        
         const newUser = new User({ username, displayName: username, password, avatar });
         await newUser.save();
         res.json({ ok: true, user: newUser });
@@ -49,8 +51,8 @@ app.post('/api/register', async (req, res) => {
 });
 
 app.post('/api/login', async (req, res) => {
-    const { username, password } = req.body;
     try {
+        const { username, password } = req.body;
         const user = await User.findOne({ username, password });
         if (!user) return res.status(400).json({ error: "بيانات الدخول غلط!" });
         res.json({ ok: true, user });
@@ -58,33 +60,28 @@ app.post('/api/login', async (req, res) => {
 });
 
 app.post('/api/update_profile', async (req, res) => {
-    const { currentUsername, newDisplayName, newUsername, newAvatar } = req.body;
     try {
+        const { currentUsername, newDisplayName, newUsername, newAvatar } = req.body;
         const user = await User.findOne({ username: currentUsername });
         if (!user) return res.status(400).json({ error: "المستخدم غير موجود" });
 
-        // تحديث الاسم الظاهر والصورة
         if (newDisplayName) user.displayName = newDisplayName;
         if (newAvatar) user.avatar = newAvatar;
 
-        // تحديث اليوزر (كل 30 يوم)
         if (newUsername && newUsername !== currentUsername) {
+            if (!isValidUsername(newUsername)) return res.status(400).json({ error: "اليوزر لازم إنجليزي وأرقام (3-15 حرف)" });
             const daysSinceLastChange = (Date.now() - user.lastUsernameChange) / (1000 * 60 * 60 * 24);
-            if (daysSinceLastChange < 30) {
-                return res.status(400).json({ error: `لا يمكنك تغيير اسم المستخدم إلا بعد ${Math.ceil(30 - daysSinceLastChange)} يوم` });
-            }
+            if (daysSinceLastChange < 30) return res.status(400).json({ error: `لا يمكنك التغيير إلا بعد ${Math.ceil(30 - daysSinceLastChange)} يوم` });
             const existing = await User.findOne({ username: newUsername });
             if (existing) return res.status(400).json({ error: "اسم المستخدم الجديد محجوز!" });
             
             user.username = newUsername;
             user.lastUsernameChange = Date.now();
         }
-
         await user.save();
         res.json({ ok: true, user });
     } catch (err) { res.status(500).json({ error: "خطأ في السيرفر" }); }
 });
-
 
 const rooms = new Map();
 const onlineUsers = new Map();
@@ -101,18 +98,10 @@ io.on("connection", (socket) => {
         if (!query) return cb([]);
         try {
             const results = await User.find({
-                $or: [
-                    { username: { $regex: query, $options: 'i' } },
-                    { displayName: { $regex: query, $options: 'i' } }
-                ],
+                $or: [{ username: { $regex: query, $options: 'i' } }, { displayName: { $regex: query, $options: 'i' } }],
                 username: { $ne: socket.data.username }
             }).limit(10);
-            cb(results.map(u => ({ 
-                username: u.username, 
-                displayName: u.displayName,
-                avatar: u.avatar,
-                online: onlineUsers.has(u.username)
-            })));
+            cb(results.map(u => ({ username: u.username, displayName: u.displayName, avatar: u.avatar, online: onlineUsers.has(u.username) })));
         } catch(err) { cb([]); }
     });
 
@@ -120,15 +109,9 @@ io.on("connection", (socket) => {
         try {
             const user = await User.findOne({ username: socket.data.username });
             if(!user) return cb([]);
-            
             const friendsData = await Promise.all(user.friends.map(async (fName) => {
                 const fUser = await User.findOne({ username: fName });
-                return fUser ? {
-                    username: fUser.username,
-                    displayName: fUser.displayName,
-                    avatar: fUser.avatar,
-                    online: onlineUsers.has(fUser.username)
-                } : null;
+                return fUser ? { username: fUser.username, displayName: fUser.displayName, avatar: fUser.avatar, online: onlineUsers.has(fUser.username) } : null;
             }));
             cb(friendsData.filter(f => f !== null));
         } catch(err) { cb([]); }
@@ -138,7 +121,6 @@ io.on("connection", (socket) => {
         try {
             const myUser = await User.findOne({ username: socket.data.username });
             if(myUser.friends.includes(targetUsername)) return cb({ error: "الصديق موجود بالفعل" });
-            
             await User.updateOne({ username: socket.data.username }, { $push: { friends: targetUsername } });
             cb({ ok: true });
         } catch(err) { cb({ error: "حدث خطأ" }); }
@@ -146,35 +128,36 @@ io.on("connection", (socket) => {
 
     socket.on("private_message", ({ to, text, senderName }) => {
         const targetSocketId = onlineUsers.get(to);
-        if (targetSocketId) {
-            io.to(targetSocketId).emit("private_message", { from: senderName, text });
-        }
+        if (targetSocketId) io.to(targetSocketId).emit("private_message", { from: senderName, text });
     });
 
-    // داخل اللعبة نستخدم displayName عشان يظهر
     socket.on("create_room", async ({ username, avatar }, cb) => {
-        const user = await User.findOne({ username });
-        const code = makeCode();
-        const room = { code, hostId: socket.id, players: [{ id: socket.id, username, name: user.displayName, avatar, role: null, isAlive: true }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map() };
-        rooms.set(code, room);
-        socket.join(code); socket.data.roomCode = code;
-        cb({ ok: true, code, state: "lobby", players: room.players, hostId: room.hostId });
+        try {
+            const user = await User.findOne({ username });
+            const code = makeCode();
+            const room = { code, hostId: socket.id, players: [{ id: socket.id, username, name: user.displayName, avatar, role: null, isAlive: true }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map() };
+            rooms.set(code, room);
+            socket.join(code); socket.data.roomCode = code;
+            cb({ ok: true, code, state: "lobby", players: room.players, hostId: room.hostId });
+        } catch (e) { cb({ error: "Error creating room" }); }
     });
 
     socket.on("join_room", async ({ username, avatar, code }, cb) => {
-        const room = rooms.get(code.toUpperCase());
-        if (!room) return cb({ error: "الغرفة غير موجودة" });
-        if (room.state !== "lobby") return cb({ error: "اللعبة بدأت بالفعل" });
-        if (room.players.length >= 14) return cb({ error: "الغرفة ممتلئة" });
-        
-        const user = await User.findOne({ username });
-        room.players.push({ id: socket.id, username, name: user.displayName, avatar, role: null, isAlive: true });
-        socket.join(room.code); socket.data.roomCode = room.code;
-        io.to(room.code).emit("room_update", { players: room.players, hostId: room.hostId });
-        cb({ ok: true, code: room.code, state: "lobby", players: room.players, hostId: room.hostId });
+        try {
+            const room = rooms.get(code.toUpperCase());
+            if (!room) return cb({ error: "الغرفة غير موجودة" });
+            if (room.state !== "lobby") return cb({ error: "اللعبة بدأت بالفعل" });
+            if (room.players.length >= 14) return cb({ error: "الغرفة ممتلئة" });
+            
+            const user = await User.findOne({ username });
+            room.players.push({ id: socket.id, username, name: user.displayName, avatar, role: null, isAlive: true });
+            socket.join(room.code); socket.data.roomCode = room.code;
+            io.to(room.code).emit("room_update", { players: room.players, hostId: room.hostId });
+            cb({ ok: true, code: room.code, state: "lobby", players: room.players, hostId: room.hostId });
+        } catch (e) { cb({ error: "Error joining room" }); }
     });
 
-    // ... (باقي كود اللعبة زي ما هو، هحطه هنا للكمال) ...
+    // باقي كود اللعبة (البدء، القتل، التصويت) زي ما هو
     socket.on("start_game", () => {
         const room = rooms.get(socket.data.roomCode);
         if (!room || room.hostId !== socket.id) return;
@@ -182,19 +165,16 @@ io.on("connection", (socket) => {
 
         const shuffled = [...room.players].sort(() => Math.random() - 0.5);
         shuffled.forEach(p => p.role = 'citizen');
-        
         let mafiaCount = shuffled.length >= 9 ? 2 : 1;
         for(let i = 0; i < mafiaCount; i++) shuffled[i].role = 'mafia';
         if (mafiaCount < shuffled.length) shuffled[mafiaCount].role = 'doctor';
         if (mafiaCount + 1 < shuffled.length) shuffled[mafiaCount + 1].role = 'detective';
 
         room.state = "night"; room.dayCount = 1;
-        
         room.players.forEach(p => {
             let teammates = p.role === "mafia" ? room.players.filter(m => m.role === "mafia" && m.id !== p.id).map(m => m.name) : [];
             io.to(p.id).emit("role_assigned", { role: p.role, teammates });
         });
-        
         io.to(room.code).emit("game_started");
         startPhase(room, "night", 45);
     });
@@ -204,7 +184,6 @@ io.on("connection", (socket) => {
         if (!room || room.state !== "night") return;
         const player = room.players.find(p => p.id === socket.id && p.isAlive);
         if (!player) return;
-
         if (player.role === "mafia" && action === "kill") room.nightActions.kill = targetId;
         if (player.role === "doctor" && action === "save") room.nightActions.save = targetId;
         if (player.role === "detective" && action === "investigate") {
@@ -287,23 +266,13 @@ function resolveVoting(room) {
     clearInterval(room.timer);
     const tally = new Map();
     for (const target of room.votes.values()) tally.set(target, (tally.get(target) || 0) + 1);
-    
     let maxVotes = 0, eliminatedId = null, tie = false;
     for (const [id, count] of tally.entries()) {
         if (count > maxVotes) { maxVotes = count; eliminatedId = id; tie = false; }
         else if (count === maxVotes) tie = true;
     }
-
-    if (tie || !eliminatedId || eliminatedId === 'skip') {
-        io.to(room.code).emit("voting_result", { message: "تم تخطي التصويت! محدش اتنفذ." });
-    } else {
-        const victim = room.players.find(p => p.id === eliminatedId);
-        if (victim) {
-            victim.isAlive = false;
-            io.to(room.code).emit("voting_result", { message: `تم طرد ${victim.name}. كان دوره: ${victim.role}` });
-        }
-    }
-    
+    if (tie || !eliminatedId || eliminatedId === 'skip') io.to(room.code).emit("voting_result", { message: "تم تخطي التصويت! محدش اتنفذ." });
+    else { const victim = room.players.find(p => p.id === eliminatedId); if (victim) { victim.isAlive = false; io.to(room.code).emit("voting_result", { message: `تم طرد ${victim.name}. كان دوره: ${victim.role}` }); } }
     if (checkWin(room)) return;
     room.dayCount++; startPhase(room, "night", 45);
 }
