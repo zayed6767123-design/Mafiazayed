@@ -122,7 +122,6 @@
         <!-- شاشة الدخول -->
         <div id="login-screen" style="width: 100%;">
             <div class="card">
-                <!-- تم إزالة زرار وضع المعاينة -->
                 <input type="text" id="nameInput" placeholder="اسمك" dir="auto">
                 <button class="btn-gold" onclick="createRoom()">إنشاء غرفة</button>
                 <input type="text" id="codeInput" placeholder="كود الغرفة" dir="auto">
@@ -218,7 +217,6 @@
     </div>
 
     <script>
-        // المتغيرات الأساسية
         const socket = io(window.location.origin);
         let myId = socket.id;
         let isHost = false;
@@ -228,7 +226,6 @@
         let currentLang = 'ar';
         let currentRoomCode = "";
 
-        // --- إعدادات الصوت ---
         let audioCtx = null;
         function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
         function playSound(type) {
@@ -245,7 +242,6 @@
             if(soundEnabled) playSound('click');
         }
 
-        // --- التنقل والواجهة ---
         function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
         function confirmLeave() {
             if(confirm(currentLang === 'ar' ? "هل أنت متأكد من الخروج؟" : "Are you sure you want to leave?")) {
@@ -254,7 +250,6 @@
             }
         }
 
-        // --- منطق اللعبة ---
         socket.on('connect', () => { myId = socket.id; });
 
         function createRoom() {
@@ -332,6 +327,7 @@
         // --- شاشة اللعب ---
         socket.on('role_assigned', (data) => {
             myRole = data.role;
+            alert("تم استلام دورك: " + data.role); // تنبيه للتأكد
             showRoleCard(data.role);
             document.getElementById('flipCard').classList.remove('flipped');
             document.getElementById('role-reveal').classList.add('active');
@@ -394,7 +390,6 @@
             alert(`النتيجة: ${data.targetName} هو ${data.isMafia ? 'مافيا! 🔪' : 'مواطن بريء 🧑‍🌾'}`);
         });
 
-        // --- الشات ---
         function sendChatMessage() {
             const input = document.getElementById('chatInput');
             const text = input.value.trim();
@@ -418,7 +413,6 @@
             chatDiv.scrollTop = chatDiv.scrollHeight;
         }
 
-        // --- حالة الموت ---
         socket.on('player_died', (id) => {
             if(id === myId) {
                 document.getElementById('dead-overlay').classList.add('active');
@@ -427,7 +421,13 @@
             }
         });
 
-        // --- كارت الأدوار 3D ---
+        // تعديل مهم: لو اللعبة خلصت مش هيرجعك للبيت فوراً
+        socket.on('game_over', (data) => { 
+            playSound('death'); 
+            alert("نهاية اللعبة: " + data.message);
+            document.getElementById('homeBtn').style.display = 'block'; 
+        });
+
         function showRoleCard(roleKey) {
             const roleData = { mafia: "مافيا", citizen: "مواطن", doctor: "طبيب", detective: "محقق" };
             document.getElementById('reveal-title').innerText = roleData[roleKey] || roleKey;
