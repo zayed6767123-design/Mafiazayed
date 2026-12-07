@@ -6,18 +6,16 @@
     <title>المافيا | Zayed</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
-    <!-- رجعنا أيقونات المافيا الأصلية -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="/socket.io/socket.io.js"></script>
     
     <style>
-        /* السر هنا: سرنا نخلي الخط الإنجليزي ياخد العربي معاه كخط احتياطي */
         :root { 
             --bg: #000; --card: #171717; --primary: #90002F; --gold: #FFC928; --text: #FFF; --text2: #A6A6A6; 
             --font-family: 'Almarai', sans-serif;
         }
         body.lang-en { 
-            --font-family: 'Montserrat', 'Almarai', sans-serif; /* لو الكلمة عربي، هيستخدم Almarai */
+            --font-family: 'Montserrat', 'Almarai', sans-serif;
             direction: ltr; 
         }
         
@@ -27,7 +25,6 @@
         .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; z-index: 2; }
         .top-logo { width: 160px; height: auto; margin-bottom: 20px; mix-blend-mode: screen; }
         
-        /* الشريط العلوي */
         .top-bar { position: absolute; top: 15px; width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; z-index: 10; }
         .icon-btn { background: rgba(255,255,255,0.1); border: 1px solid #333; color: var(--gold); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transition: 0.3s; }
         .icon-btn:hover { background: var(--gold); color: #000; }
@@ -39,6 +36,7 @@
         button { width: 100%; padding: 15px; margin-bottom: 10px; border: none; border-radius: 6px; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; }
         .btn-gold { background: var(--gold); color: #000; }
         .btn-red { background: var(--primary); color: #fff; }
+        .btn-gray { background: #444; color: #fff; }
         .hidden { display: none !important; }
         
         .room-code-display { font-size: 18px; color: var(--text2); margin-bottom: 15px; text-align: center; }
@@ -54,25 +52,53 @@
         .modal-content { background: var(--card); padding: 25px; border-radius: 12px; width: 90%; max-width: 350px; border: 1px solid var(--gold); text-align: center; }
         .close-modal { background: var(--primary); color: white; margin-top: 15px; }
         
+        /* كارت 3D */
         .reveal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 300; display: flex; align-items: center; justify-content: center; perspective: 1000px; opacity: 0; pointer-events: none; transition: 0.3s; }
         .reveal-overlay.active { opacity: 1; pointer-events: auto; }
-        .flip-card { width: 300px; height: 450px; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .flip-card { width: 320px; height: 480px; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         .flip-card.flipped { transform: rotateY(180deg); }
-        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; padding: 30px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 0 40px rgba(255,201,40,0.2); border: 2px solid var(--gold); }
+        
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 0 40px rgba(255,201,40,0.2); border: 2px solid var(--gold); overflow: hidden; }
+        
         .card-front { background: linear-gradient(145deg, #171717, #000); }
-        .card-back { background: linear-gradient(145deg, #90002F, #4A0000); transform: rotateY(180deg); color: #fff; }
         .card-front h2 { color: var(--gold); font-size: 28px; margin-bottom: 20px; }
         .card-front .q-mark { font-size: 100px; color: rgba(255,201,40,0.2); font-weight: 900; line-height: 1; margin-bottom: 20px; }
-        .reveal-icon { font-size: 70px; margin-bottom: 20px; color: #fff; }
-        .reveal-title { font-size: 32px; font-weight: 800; margin-bottom: 15px; }
-        .reveal-desc { font-size: 16px; color: #ddd; line-height: 1.5; margin-bottom: 25px; }
-        .flip-btn { background: var(--gold); color: #000; padding: 12px 30px; border-radius: 8px; font-weight: 800; font-size: 16px; border: none; cursor: pointer; }
+        
+        .card-back { 
+            transform: rotateY(180deg); 
+            color: #fff; 
+            padding: 0;
+            justify-content: flex-start;
+        }
+        
+        /* صورة كارت الطبيب */
+        .role-doctor {
+            background-image: url('/doctor.png');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        /* مكان النص جوة الصورة */
+        .role-content {
+            position: absolute;
+            bottom: 10%;
+            width: 100%;
+            padding: 0 30px;
+            text-align: center;
+            z-index: 2;
+        }
+        
+        .reveal-title { font-size: 32px; font-weight: 900; margin-bottom: 10px; color: var(--gold); text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        .reveal-desc { font-size: 16px; color: #eee; line-height: 1.5; margin-bottom: 20px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+        
+        .flip-btn { background: var(--gold); color: #000; padding: 12px 30px; border-radius: 8px; font-weight: 800; font-size: 16px; border: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); width: auto; }
+        .btn-preview-next { background: #333; color: #fff; border: 1px solid var(--gold); margin-top: 10px; display: none; }
+        .preview-mode .btn-preview-next { display: flex; }
     </style>
 </head>
 <body class="lang-ar" dir="rtl">
 
     <div class="top-bar">
-        <!-- رجعنا الأيقونات الأصلية -->
         <div class="icon-btn hidden" id="homeBtn" onclick="leaveRoom()"><i class="fa-solid fa-house"></i></div>
         <div class="icon-btn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></div>
     </div>
@@ -86,6 +112,9 @@
                 <button class="btn-gold" onclick="createRoom()" data-i18n="createRoomBtn">إنشاء غرفة</button>
                 <input type="text" id="codeInput" placeholder="كود الغرفة" data-i18n="codePlaceholder" dir="auto">
                 <button class="btn-red" onclick="joinRoom()" data-i18n="joinRoomBtn">انضمام</button>
+                
+                <!-- زرار المعاينة الجديد -->
+                <button class="btn-gray" onclick="startPreview()" data-i18n="previewBtn" style="margin-top: 15px;"><i class="fa-solid fa-eye"></i> وضع المعاينة (لرؤية الكروت)</button>
             </div>
         </div>
 
@@ -99,7 +128,6 @@
         </div>
     </div>
     
-    <!-- رجعنا أيقونة السناب الأصلية -->
     <button class="snap-btn" onclick="toggleModal('snap-modal')"><i class="fa-brands fa-snapchat"></i></button>
 
     <div id="snap-modal" class="modal">
@@ -111,6 +139,7 @@
         </div>
     </div>
 
+    <!-- كارت 3D -->
     <div id="role-reveal" class="reveal-overlay">
         <div class="flip-card" id="flipCard">
             <div class="card-front">
@@ -119,11 +148,15 @@
                 <p data-i18n="revealDesc">اضغط لقلب البطاقة واكتشاف دورك</p>
                 <button class="flip-btn" onclick="flipCard()" data-i18n="flipBtn" style="margin-top:20px;">اكشف دوري</button>
             </div>
-            <div class="card-back">
-                <div id="reveal-icon" class="reveal-icon"></div>
-                <div id="reveal-title" class="reveal-title">مافيا</div>
-                <div id="reveal-desc" class="reveal-desc">أنت القاتل...</div>
-                <button class="flip-btn" onclick="closeRoleReveal()" data-i18n="understandBtn">فهمت، ابدأ اللعبة</button>
+            
+            <div class="card-back" id="card-back-bg">
+                <div class="role-content">
+                    <div id="reveal-title" class="reveal-title">طبيب</div>
+                    <div id="reveal-desc" class="reveal-desc">أنت المنقذ...</div>
+                    <button class="flip-btn" onclick="closeRoleReveal()" data-i18n="understandBtn" id="mainCloseBtn">فهمت، ابدأ اللعبة</button>
+                    <!-- زرار التنقل في وضع المعاينة -->
+                    <button class="flip-btn btn-preview-next" onclick="nextPreviewRole()"><i class="fa-solid fa-forward"></i> الدور التالي</button>
+                </div>
             </div>
         </div>
     </div>
@@ -155,11 +188,12 @@
                 settingsTitle: "الإعدادات", soundLabel: "المؤثرات الصوتية:", languageLabel: "اللغة:", closeBtn: "إغلاق",
                 snapTitle: "اقتراحات؟", snapDesc: "إذا عندك أي اقتراحات أو ملاحظات، تقدر تتواصل معي على السناب شات.",
                 needPlayers: "تحتاج لاعبين آخرين للبدء.", ready: "العدد مكتمل! جاهزين.",
+                previewBtn: "وضع المعاينة (لرؤية الكروت)",
                 roles: {
-                    mafia: { name: "مافيا", desc: "أنت القاتل. اختر ضحيتك في الليل بذكاء ولا تكشف نفسك.", icon: "fa-user-secret" },
-                    citizen: { name: "مواطن", desc: "أنت بريء. راقب الجميع، استخدم الشات، وصوّت في النهار لاكتشاف المافيا.", icon: "fa-user" },
-                    doctor: { name: "طبيب", desc: "أنت المنقذ. اختر شخصاً لحمايته في الليل. تقدر تحمي نفسك!", icon: "fa-user-doctor" },
-                    detective: { name: "محقق", desc: "أنت عيون المدينة. تحقق من هوية لاعب واحد كل ليلة.", icon: "fa-magnifying-glass" }
+                    mafia: { name: "مافيا", desc: "أنت القاتل. اختر ضحيتك في الليل ولا تكشف نفسك." },
+                    citizen: { name: "مواطن", desc: "أنت بريء. راقب وصوّت في النهار لاكتشاف المافيا." },
+                    doctor: { name: "طبيب", desc: "أنت المنقذ. اختر شخصاً لحمايته في الليل. تقدر تحمي نفسك!" },
+                    detective: { name: "محقق", desc: "أنت عيون المدينة. تحقق من هوية لاعب واحد كل ليلة." }
                 }
             },
             en: {
@@ -169,11 +203,12 @@
                 settingsTitle: "Settings", soundLabel: "Sound Effects:", languageLabel: "Language:", closeBtn: "Close",
                 snapTitle: "Suggestions?", snapDesc: "If you have any suggestions or feedback, feel free to contact me on Snapchat.",
                 needPlayers: "Need more players to start.", ready: "Room is full! Ready.",
+                previewBtn: "Preview Mode (See Cards)",
                 roles: {
-                    mafia: { name: "Mafia", desc: "You are the killer. Choose your victim at night and don't blow your cover.", icon: "fa-user-secret" },
-                    citizen: { name: "Citizen", desc: "You are innocent. Watch everyone, use the chat, and vote during the day to find the Mafia.", icon: "fa-user" },
-                    doctor: { name: "Doctor", desc: "You are the savior. Choose someone to protect at night. You can save yourself!", icon: "fa-user-doctor" },
-                    detective: { name: "Detective", desc: "You are the eyes of the city. Investigate one player every night.", icon: "fa-magnifying-glass" }
+                    mafia: { name: "Mafia", desc: "You are the killer. Choose your victim at night." },
+                    citizen: { name: "Citizen", desc: "You are innocent. Watch and vote." },
+                    doctor: { name: "Doctor", desc: "You are the savior. Protect someone at night. You can save yourself!" },
+                    detective: { name: "Detective", desc: "Investigate one player every night." }
                 }
             }
         };
@@ -181,144 +216,111 @@
         let currentLang = localStorage.getItem('mafia_lang') || 'ar';
         let soundEnabled = true;
         let audioCtx = null;
+        
+        // متغيرات وضع المعاينة
+        let isPreviewMode = false;
+        let previewRolesList = ['doctor', 'mafia', 'citizen', 'detective'];
+        let currentPreviewIndex = 0;
 
-        function initAudio() {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-        }
-
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
         function playSound(type) {
-            if (!soundEnabled) return;
-            initAudio(); if (!audioCtx) return;
-            const osc = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            if (!soundEnabled) return; initAudio(); if (!audioCtx) return;
+            const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain(); osc.connect(gainNode); gainNode.connect(audioCtx.destination);
             const now = audioCtx.currentTime;
-            if (type === 'click') {
-                osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
-                gainNode.gain.setValueAtTime(0.3, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-                osc.start(now); osc.stop(now + 0.1);
-            } else if (type === 'night') {
-                osc.type = 'triangle'; osc.frequency.setValueAtTime(150, now); osc.frequency.linearRampToValueAtTime(80, now + 1.5);
-                gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.linearRampToValueAtTime(0.01, now + 1.5);
-                osc.start(now); osc.stop(now + 1.5);
-            } else if (type === 'death') {
-                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(100, now); osc.frequency.exponentialRampToValueAtTime(20, now + 0.5);
-                gainNode.gain.setValueAtTime(0.5, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-                osc.start(now); osc.stop(now + 0.5);
-            }
+            if (type === 'click') { osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.1); gainNode.gain.setValueAtTime(0.3, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1); osc.start(now); osc.stop(now + 0.1); }
+            else if (type === 'night') { osc.type = 'triangle'; osc.frequency.setValueAtTime(150, now); osc.frequency.linearRampToValueAtTime(80, now + 1.5); gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.linearRampToValueAtTime(0.01, now + 1.5); osc.start(now); osc.stop(now + 1.5); }
+            else if (type === 'death') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(100, now); osc.frequency.exponentialRampToValueAtTime(20, now + 0.5); gainNode.gain.setValueAtTime(0.5, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5); osc.start(now); osc.stop(now + 0.5); }
         }
-
-        document.body.addEventListener('click', initAudio, { once: true });
-        document.body.addEventListener('touchstart', initAudio, { once: true });
-
+        document.body.addEventListener('click', initAudio, { once: true }); document.body.addEventListener('touchstart', initAudio, { once: true });
         function toggleSound(val) { soundEnabled = val; if(val) playSound('click'); }
 
         function changeLanguage(lang) {
-            currentLang = lang;
-            localStorage.setItem('mafia_lang', lang);
-            document.body.className = `lang-${lang}`;
-            document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-            
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if(translations[lang][key]) {
-                    if (el.tagName === 'INPUT') {
-                        el.placeholder = translations[lang][key];
-                    } else {
-                        el.innerText = translations[lang][key];
-                    }
-                }
-            });
-            
+            currentLang = lang; localStorage.setItem('mafia_lang', lang); document.body.className = `lang-${lang}`; document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+            document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.getAttribute('data-i18n'); if(translations[lang][key]) { if (el.tagName === 'INPUT') el.placeholder = translations[lang][key]; else el.innerText = translations[lang][key]; } });
             updatePlayers(currentPlayers);
-            if(myRole && document.getElementById('reveal-title').innerText) {
-                const r = translations[lang].roles[myRole];
-                if (r) {
-                    document.getElementById('reveal-title').innerText = r.name;
-                    document.getElementById('reveal-desc').innerText = r.desc;
-                }
+        }
+        window.onload = () => { changeLanguage(currentLang); document.getElementById('langSelect').value = currentLang; const savedName = localStorage.getItem('mafia_player_name'); if (savedName) document.getElementById('nameInput').value = savedName; };
+        function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
+
+        // --- دوال وضع المعاينة ---
+        function startPreview() {
+            playSound('click');
+            isPreviewMode = true;
+            currentPreviewIndex = 0;
+            
+            // إظهار شاشة الكارت
+            document.getElementById('role-reveal').classList.add('active');
+            document.querySelector('.reveal-overlay').classList.add('preview-mode'); // كلاس بنتحكم بيه في الأزرار
+            
+            showRoleCard(previewRolesList[currentPreviewIndex]);
+            document.getElementById('flipCard').classList.remove('flipped');
+        }
+
+        function nextPreviewRole() {
+            playSound('click');
+            document.getElementById('flipCard').classList.remove('flipped');
+            
+            setTimeout(() => {
+                currentPreviewIndex = (currentPreviewIndex + 1) % previewRolesList.length;
+                showRoleCard(previewRolesList[currentPreviewIndex]);
+            }, 400); // بنستنى الكارت يتقفل الأول
+        }
+
+        function showRoleCard(roleKey) {
+            const roleData = translations[currentLang].roles[roleKey];
+            document.getElementById('reveal-title').innerText = roleData.name;
+            document.getElementById('reveal-desc').innerText = roleData.desc;
+            
+            // بنغير الخلفية لو طبيب
+            const cardBack = document.getElementById('card-back-bg');
+            if (roleKey === 'doctor') {
+                cardBack.classList.add('role-doctor');
+            } else {
+                cardBack.classList.remove('role-doctor');
             }
         }
 
-        window.onload = () => {
-            changeLanguage(currentLang);
-            document.getElementById('langSelect').value = currentLang;
-            const savedName = localStorage.getItem('mafia_player_name');
-            if (savedName) document.getElementById('nameInput').value = savedName;
-        };
+        function flipCard() { playSound('click'); document.getElementById('flipCard').classList.add('flipped'); }
+        
+        function closeRoleReveal() { 
+            playSound('click'); 
+            document.getElementById('role-reveal').classList.remove('active'); 
+            if(isPreviewMode) {
+                document.querySelector('.reveal-overlay').classList.remove('preview-mode');
+                isPreviewMode = false;
+            }
+        }
 
-        function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
-
+        // --- باقي كود السوكيت واللعبة ---
         const socket = io(window.location.origin);
-        let isHost = false;
-        let myId = socket.id;
-        let currentPlayers = [];
-        let myRole = "";
-
+        let isHost = false; let myId = socket.id; let currentPlayers = []; let myRole = "";
         socket.on('connect', () => { myId = socket.id; });
 
         function createRoom() {
-            const name = document.getElementById('nameInput').value;
-            if(!name) return alert(currentLang === 'ar' ? "اكتب اسمك!" : "Enter your name!");
-            localStorage.setItem('mafia_player_name', name);
-            playSound('click');
-            socket.emit('create_room', {name}, (res) => {
-                if(res.ok) { isHost = true; showLobby(res.code, res.players); }
-            });
+            const name = document.getElementById('nameInput').value; if(!name) return alert(currentLang === 'ar' ? "اكتب اسمك!" : "Enter your name!");
+            localStorage.setItem('mafia_player_name', name); playSound('click');
+            socket.emit('create_room', {name}, (res) => { if(res.ok) { isHost = true; showLobby(res.code, res.players); } });
         }
-
         function joinRoom() {
-            const name = document.getElementById('nameInput').value;
-            const code = document.getElementById('codeInput').value;
+            const name = document.getElementById('nameInput').value; const code = document.getElementById('codeInput').value;
             if(!name || !code) return alert(currentLang === 'ar' ? "اكتب اسمك والكود!" : "Enter name and code!");
-            localStorage.setItem('mafia_player_name', name);
-            playSound('click');
-            socket.emit('join_room', {name, code}, (res) => {
-                if(res.ok) { isHost = false; showLobby(res.code, res.players); } 
-                else { alert(res.error); }
-            });
+            localStorage.setItem('mafia_player_name', name); playSound('click');
+            socket.emit('join_room', {name, code}, (res) => { if(res.ok) { isHost = false; showLobby(res.code, res.players); } else { alert(res.error); } });
         }
-
         function showLobby(code, players) {
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('lobby-screen').classList.remove('hidden');
-            document.getElementById('homeBtn').classList.remove('hidden');
-            document.getElementById('roomCode').innerText = code;
+            document.getElementById('login-screen').classList.add('hidden'); document.getElementById('lobby-screen').classList.remove('hidden');
+            document.getElementById('homeBtn').classList.remove('hidden'); document.getElementById('roomCode').innerText = code;
             updatePlayers(players);
         }
-
-        socket.on('room_update', (data) => { 
-            if (data.hostId === myId) isHost = true; 
-            updatePlayers(data.players); 
-        });
-
+        socket.on('room_update', (data) => { if (data.hostId === myId) isHost = true; updatePlayers(data.players); });
+        
         function updatePlayers(players) {
-            currentPlayers = players;
-            const div = document.getElementById('players');
-            const statusDiv = document.getElementById('player-status');
-            div.innerHTML = '';
-            
-            const uniquePlayers = [];
-            const map = new Map();
-            for (const item of players) {
-                if(!map.has(item.id)){ map.set(item.id, true); uniquePlayers.push(item); }
-            }
-
-            uniquePlayers.forEach(p => {
-                div.innerHTML += `<div class="player-item"><span dir="auto">${p.name} ${p.id === myId ? (currentLang === 'ar' ? '(أنت)' : '(You)') : ''}</span></div>`;
-            });
-            
-            const count = uniquePlayers.length;
-            const t = translations[currentLang];
-            
-            if (count < 4) {
-                statusDiv.innerHTML = `${t.needPlayers} (${4 - count})`;
-                document.getElementById('startBtn').classList.add('hidden');
-            } else {
-                statusDiv.innerHTML = t.ready;
-                if(isHost) document.getElementById('startBtn').classList.remove('hidden');
-            }
+            currentPlayers = players; const div = document.getElementById('players'); const statusDiv = document.getElementById('player-status'); div.innerHTML = '';
+            const uniquePlayers = []; const map = new Map(); for (const item of players) { if(!map.has(item.id)){ map.set(item.id, true); uniquePlayers.push(item); } }
+            uniquePlayers.forEach(p => { div.innerHTML += `<div class="player-item"><span dir="auto">${p.name} ${p.id === myId ? (currentLang === 'ar' ? '(أنت)' : '(You)') : ''}</span></div>`; });
+            const count = uniquePlayers.length; const t = translations[currentLang];
+            if (count < 4) { statusDiv.innerHTML = `${t.needPlayers} (${4 - count})`; document.getElementById('startBtn').classList.add('hidden'); } 
+            else { statusDiv.innerHTML = t.ready; if(isHost) document.getElementById('startBtn').classList.remove('hidden'); }
         }
 
         function startGame() { playSound('click'); socket.emit('start_game'); }
@@ -327,25 +329,11 @@
 
         socket.on('role_assigned', (data) => {
             myRole = data.role;
-            const r = translations[currentLang].roles[data.role];
-            
-            document.getElementById('reveal-title').innerText = r.name;
-            // رجعنا الأيقونة الأصلية
-            document.getElementById('reveal-icon').innerHTML = `<i class="fa-solid ${r.icon}"></i>`;
-            
-            let desc = r.desc;
-            if (data.teammates && data.teammates.length > 0) {
-                desc += `<br><br><strong style="color: #FFC928;">${currentLang === 'ar' ? 'شركاؤك:' : 'Teammates:'} ${data.teammates.join('، ')}</strong>`;
-            }
-            document.getElementById('reveal-desc').innerHTML = desc;
-            
+            showRoleCard(data.role);
             document.getElementById('flipCard').classList.remove('flipped');
             document.getElementById('role-reveal').classList.add('active');
             playSound('night');
         });
-
-        function flipCard() { playSound('click'); document.getElementById('flipCard').classList.add('flipped'); }
-        function closeRoleReveal() { playSound('click'); document.getElementById('role-reveal').classList.remove('active'); }
     </script>
 </body>
 </html>
