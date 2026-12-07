@@ -10,11 +10,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const httpServer = createServer(app);
-const io = new Server(httpServer, { 
-    cors: { origin: "*" },
-    pingTimeout: 60000, 
-    pingInterval: 25000 
-});
+const io = new Server(httpServer, { cors: { origin: "*" }, pingTimeout: 60000, pingInterval: 25000 });
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -49,25 +45,16 @@ io.on("connection", (socket) => {
         if (!room || room.hostId !== socket.id) return;
         if (room.players.length < 4) return socket.emit("error_msg", "تحتاج 4 لاعبين على الأقل للبدء");
 
-        // خلط اللاعبين
         const shuffled = [...room.players].sort(() => Math.random() - 0.5);
-        
-        // تصفير الأدوار
         shuffled.forEach(p => p.role = 'citizen');
         
-        // توزيع الأدوار بالإجبار
         let mafiaCount = shuffled.length >= 9 ? 2 : 1;
-        for(let i = 0; i < mafiaCount; i++) {
-            shuffled[i].role = 'mafia';
-        }
-        
+        for(let i = 0; i < mafiaCount; i++) shuffled[i].role = 'mafia';
         if (mafiaCount < shuffled.length) shuffled[mafiaCount].role = 'doctor';
         if (mafiaCount + 1 < shuffled.length) shuffled[mafiaCount + 1].role = 'detective';
 
         room.state = "night"; room.dayCount = 1;
         
-        console.log("توزيع الأدوار:", shuffled.map(p => `${p.name}: ${p.role}`));
-
         room.players.forEach(p => {
             let teammates = p.role === "mafia" ? room.players.filter(m => m.role === "mafia" && m.id !== p.id).map(m => m.name) : [];
             io.to(p.id).emit("role_assigned", { role: p.role, teammates });
@@ -84,6 +71,7 @@ io.on("connection", (socket) => {
         if (!player) return;
 
         if (player.role === "mafia" && action === "kill") room.nightActions.kill = targetId;
+        // شلنا شرط المنع، الطبيب يقدر يحمي نفسه
         if (player.role === "doctor" && action === "save") room.nightActions.save = targetId;
         if (player.role === "detective" && action === "investigate") {
             const target = room.players.find(p => p.id === targetId);
@@ -96,7 +84,7 @@ io.on("connection", (socket) => {
         if (!room || room.state !== "voting") return;
         const player = room.players.find(p => p.id === socket.id && p.isAlive);
         if (!player) return;
-        room.votes.set(socket.id, targetId);
+        room.votes.set(socket.id, targetId); 
         io.to(room.code).emit("vote_update", { votedCount: room.votes.size, totalAlive: room.players.filter(p=>p.isAlive).length });
         if (room.votes.size >= room.players.filter(p=>p.isAlive).length) resolveVoting(room);
     });
@@ -161,13 +149,23 @@ function resolveVoting(room) {
     clearInterval(room.timer);
     const tally = new Map();
     for (const target of room.votes.values()) tally.set(target, (tally.get(target) || 0) + 1);
+    
     let maxVotes = 0, eliminatedId = null, tie = false;
     for (const [id, count] of tally.entries()) {
         if (count > maxVotes) { maxVotes = count; eliminatedId = id; tie = false; }
         else if (count === maxVotes) tie = true;
     }
-    if (tie || !eliminatedId) io.to(room.code).emit("voting_result", { message: "تعادل في الأصوات! محدش اتنفذ." });
-    else { const victim = room.players.find(p => p.id === eliminatedId); if (victim) { victim.isAlive = false; io.to(room.code).emit("voting_result", { message: `تم طرد ${victim.name}. كان دوره: ${victim.role}` }); } }
+
+    if (tie || !eliminatedId || eliminatedId === 'skip') {
+        io.to(room.code).emit("voting_result", { message: "تم تخطي التصويت! محدش اتنفذ." });
+    } else {
+        const victim = room.players.find(p => p.id === eliminatedId);
+        if (victim) {
+            victim.isAlive = false;
+            io.to(room.code).emit("voting_result", { message: `تم طرد ${victim.name}. كان دوره: ${victim.role}` });
+        }
+    }
+    
     if (checkWin(room)) return;
     room.dayCount++; startPhase(room, "night", 45);
 }
