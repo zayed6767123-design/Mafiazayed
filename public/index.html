@@ -22,10 +22,9 @@
         .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; z-index: 2; margin-top: 60px; margin-bottom: 60px;}
         .top-logo { width: 130px; height: auto; margin-bottom: 20px; mix-blend-mode: screen; }
         
-        /* الشريط العلوي الجديد */
-        .top-bar { position: fixed; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; z-index: 100; border-bottom: 1px solid var(--gold); backdrop-filter: blur(10px); }
-        .top-bar-left, .top-bar-right { display: flex; gap: 15px; }
-        .icon-btn { background: transparent; border: none; color: var(--gold); width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: 0.3s; }
+        /* الشريط العلوي - في النص */
+        .top-bar { position: fixed; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: center; gap: 20px; align-items: center; padding: 10px 20px; z-index: 100; border-bottom: 1px solid var(--gold); backdrop-filter: blur(10px); }
+        .icon-btn { background: transparent; border: none; color: var(--gold); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: 0.3s; }
         .icon-btn:active { background: rgba(255,201,40,0.2); transform: scale(0.9); }
         
         .card { background: rgba(23,23,23,0.95); padding: 20px; border-radius: 12px; border: 1px solid #333; margin-bottom: 15px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
@@ -49,10 +48,10 @@
         .status-dot.offline { background-color: #f44336; }
 
         /* واجهة اللعب */
-        .game-header { position: fixed; top: 60px; width: 90%; max-width: 360px; background: rgba(23,23,23,0.95); border: 1px solid var(--gold); padding: 15px; border-radius: 12px; text-align: center; z-index: 90; backdrop-filter: blur(5px); box-shadow: 0 5px 15px rgba(0,0,0,0.8); }
+        .game-header { position: fixed; top: 65px; width: 90%; max-width: 360px; background: rgba(23,23,23,0.95); border: 1px solid var(--gold); padding: 15px; border-radius: 12px; text-align: center; z-index: 90; backdrop-filter: blur(5px); box-shadow: 0 5px 15px rgba(0,0,0,0.8); }
         .game-phase-title { font-size: 24px; color: var(--gold); font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
         .game-timer { font-size: 18px; color: #fff; margin-top: 5px; font-weight: bold; }
-        .action-area { margin-top: 150px; z-index: 10; width: 100%; max-width: 380px; }
+        .action-area { margin-top: 160px; z-index: 10; width: 100%; max-width: 380px; }
         .action-prompt { font-size: 18px; color: var(--gold); margin-bottom: 15px; text-align: center; font-weight: bold; }
         .targets-list { max-height: 45vh; overflow-y: auto; padding-right: 5px; }
         .target-item { background: #222; padding: 15px; margin-bottom: 8px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-left: 4px solid var(--gold); font-weight: bold; }
@@ -101,7 +100,7 @@
         .dead-title { font-size: 80px; color: #ff0000; font-weight: 900; text-shadow: 0 0 30px red; margin-bottom: 20px; }
         .dead-sub { font-size: 24px; color: #fff; font-weight: bold; background: #000; padding: 10px 20px; border-radius: 20px; border: 1px solid red; }
 
-        /* رفع الصورة */
+        /* رفع الصورة (الحل السحري) */
         .avatar-upload-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; cursor: pointer; }
         .avatar-preview { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); margin-bottom: 10px; display: block; background: #222; }
         .avatar-label { background: #333; color: var(--gold); padding: 10px 20px; border-radius: 25px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; border: 1px solid var(--gold); }
@@ -123,16 +122,12 @@
 
     <div id="toast" class="toast">تنبيه</div>
 
-    <!-- الشريط العلوي -->
-    <div class="top-bar">
-        <div class="top-bar-left">
-            <button class="icon-btn" onclick="goHome()"><i class="fa-solid fa-house"></i></button>
-        </div>
-        <div class="top-bar-right">
-            <button class="icon-btn" onclick="toggleModal('rules-modal')"><i class="fa-solid fa-circle-info"></i></button>
-            <button class="icon-btn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></button>
-            <button class="icon-btn" id="muteBtn" onclick="toggleMute()"><i class="fa-solid fa-volume-high"></i></button>
-        </div>
+    <!-- الشريط العلوي - الأزرار بتظهر حسب الشاشة -->
+    <div class="top-bar" id="topBar">
+        <button class="icon-btn hidden" id="rulesBtn" onclick="toggleModal('rules-modal')"><i class="fa-solid fa-circle-info"></i></button>
+        <button class="icon-btn hidden" id="settingsBtn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></button>
+        <button class="icon-btn hidden" id="muteBtn" onclick="toggleMute()"><i class="fa-solid fa-volume-high"></i></button>
+        <button class="icon-btn hidden" id="homeBtn" onclick="goHome()"><i class="fa-solid fa-house"></i></button>
     </div>
 
     <div class="container" id="main-container">
@@ -153,11 +148,13 @@
                 </div>
 
                 <div id="register-form" class="hidden">
-                    <div class="avatar-upload-container" onclick="document.getElementById('avatarUpload').click()">
+                    <!-- الحل هنا: استخدمنا label for عشان يفتح المعرض -->
+                    <label for="avatarUpload" class="avatar-upload-container">
                         <img id="avatarPreview" class="avatar-preview" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
                         <div class="avatar-label"><i class="fa-solid fa-camera"></i> اختر صورة (اختياري)</div>
-                        <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
-                    </div>
+                    </label>
+                    <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
+
                     <input type="text" id="regUser" placeholder="اسم المستخدم (للدخول)">
                     <input type="password" id="regPass" placeholder="الباسورد">
                     <button class="btn-gold" onclick="register()">تسجيل</button>
@@ -293,11 +290,11 @@
         <div class="modal-content">
             <h2 style="color:var(--gold); margin-top:0;">إعدادات الحساب</h2>
             
-            <div class="avatar-upload-container" onclick="document.getElementById('settingsAvatarUpload').click()">
+            <label for="settingsAvatarUpload" class="avatar-upload-container">
                 <img id="settingsAvatarPreview" class="avatar-preview" style="width: 80px; height: 80px;">
                 <div class="avatar-label" style="font-size:12px; padding:5px 10px;"><i class="fa-solid fa-camera"></i> تغيير الصورة</div>
-                <input type="file" id="settingsAvatarUpload" accept="image/*" style="display: none;" onchange="previewSettingsAvatar(event)">
-            </div>
+            </label>
+            <input type="file" id="settingsAvatarUpload" accept="image/*" style="display: none;" onchange="previewSettingsAvatar(event)">
 
             <input type="text" id="editDisplayName" placeholder="الاسم الظاهر (اللقب)" style="text-align: center;">
             <button class="btn-gold" onclick="saveDisplayName()" style="padding: 10px; font-size: 14px;">حفظ الاسم</button>
@@ -343,9 +340,46 @@
             const now = audioCtx.currentTime;
             if (type === 'click') { osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.1); gainNode.gain.setValueAtTime(0.3, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1); osc.start(now); osc.stop(now + 0.1); }
         }
-        function toggleMute() { soundEnabled = !soundEnabled; document.getElementById('muteBtn').innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>'; }
-        function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
+        
+        function toggleMute() { 
+            soundEnabled = !soundEnabled; 
+            document.getElementById('muteBtn').innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>'; 
+            if(soundEnabled) playSound('click');
+        }
+        
+        function toggleModal(id) { 
+            if(id === 'settings-modal' && !currentUser) return showToast("لازم تسجل دخول الأول!");
+            document.getElementById(id).classList.toggle('active'); 
+            playSound('click'); 
+        }
+
         function showToast(msg) { const toast = document.getElementById('toast'); toast.innerText = msg; toast.classList.add('show'); setTimeout(() => { toast.classList.remove('show'); }, 3000); }
+
+        // --- إدارة الأزرار العلوية (عشان تظهر وتختفي حسب الشاشة) ---
+        function updateTopBar(screen) {
+            const rulesBtn = document.getElementById('rulesBtn');
+            const settingsBtn = document.getElementById('settingsBtn');
+            const muteBtn = document.getElementById('muteBtn');
+            const homeBtn = document.getElementById('homeBtn');
+
+            if(screen === 'auth') {
+                rulesBtn.classList.add('hidden');
+                settingsBtn.classList.add('hidden');
+                muteBtn.classList.add('hidden');
+                homeBtn.classList.add('hidden');
+            } else if(screen === 'home') {
+                rulesBtn.classList.remove('hidden');
+                settingsBtn.classList.remove('hidden');
+                muteBtn.classList.remove('hidden');
+                homeBtn.classList.add('hidden'); // مفيش زرار بيت وإنت في البيت أصلاً
+            } else if(screen === 'game') {
+                rulesBtn.classList.remove('hidden');
+                settingsBtn.classList.remove('hidden');
+                muteBtn.classList.remove('hidden');
+                homeBtn.classList.remove('hidden'); // يظهر بس وقت اللعب
+            }
+        }
+
         function goHome() { if(currentRoomCode) toggleModal('leave-modal'); else location.reload(); }
         function confirmHome() { socket.emit("leave_room"); location.reload(); }
 
@@ -380,6 +414,7 @@
                 currentUser = data.user;
                 document.getElementById('auth-screen').classList.add('hidden');
                 document.getElementById('home-screen').classList.remove('hidden');
+                updateTopBar('home');
                 updateUI();
                 socket.emit('user_connected', currentUser.username);
                 loadFriends();
@@ -531,7 +566,8 @@
             if(!code) return showToast("اكتب كود الغرفة!");
             socket.emit('join_room', { username: currentUser.username, avatar: currentUser.avatar, code }, (res) => { if(res.ok) { isHost = false; currentRoomCode = res.code; showLobby(res.code, res.players); } else { showToast(res.error); } });
         }
-        function showLobby(code, players) { document.getElementById('home-screen').classList.add('hidden'); document.getElementById('lobby-screen').classList.remove('hidden'); document.getElementById('roomCode').innerText = code; updatePlayers(players); }
+        function showLobby(code, players) { document.getElementById('home-screen').classList.add('hidden'); document.getElementById('lobby-screen').classList.remove('hidden'); document.getElementById('roomCode').innerText = code; updatePlayers(players); updateTopBar('game'); }
+        
         socket.on('room_update', (data) => { if (data.hostId === myId) isHost = true; updatePlayers(data.players); });
         function updatePlayers(players) {
             currentPlayers = players;
@@ -544,7 +580,13 @@
             else { statusDiv.innerHTML = `العدد مكتمل!`; if(isHost) document.getElementById('startBtn').classList.remove('hidden'); }
         }
         function startGame() { socket.emit('start_game'); }
-        socket.on('game_started', () => { document.getElementById('lobby-screen').classList.add('hidden'); document.getElementById('main-container').classList.add('hidden'); document.getElementById('game-screen').classList.remove('hidden'); document.getElementById('chat-container').classList.remove('hidden'); });
+        socket.on('game_started', () => { 
+            document.getElementById('lobby-screen').classList.add('hidden'); 
+            document.getElementById('main-container').classList.add('hidden'); 
+            document.getElementById('game-screen').classList.remove('hidden'); 
+            document.getElementById('chat-container').classList.remove('hidden'); 
+            updateTopBar('game');
+        });
         socket.on('role_assigned', (data) => { myRole = data.role; showRoleCard(data.role); document.getElementById('flipCard').classList.remove('flipped'); document.getElementById('role-reveal').classList.add('active'); });
         function viewMyRole() { if(!myRole) return; showRoleCard(myRole); document.getElementById('flipCard').classList.remove('flipped'); document.getElementById('role-reveal').classList.add('active'); }
         socket.on('phase_change', (data) => {
@@ -589,6 +631,9 @@
         }
         function flipCard() { document.getElementById('flipCard').classList.add('flipped'); }
         function closeRoleReveal() { document.getElementById('role-reveal').classList.remove('active'); }
+
+        // تشغيل الشاشة الأولى بدون أزرار علوية
+        updateTopBar('auth');
     </script>
 </body>
 </html>
