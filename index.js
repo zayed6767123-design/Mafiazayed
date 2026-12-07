@@ -24,21 +24,21 @@ const rooms = new Map();
 const makeCode = customAlphabet('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 5);
 
 io.on("connection", (socket) => {
-    socket.on("create_room", ({ name }, cb) => {
+    socket.on("create_room", ({ name, avatar }, cb) => {
         const code = makeCode();
-        const room = { code, hostId: socket.id, players: [{ id: socket.id, name, role: null, isAlive: true }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map() };
+        const room = { code, hostId: socket.id, players: [{ id: socket.id, name, avatar, role: null, isAlive: true }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map() };
         rooms.set(code, room);
         socket.join(code); socket.data.roomCode = code;
         cb({ ok: true, code, state: "lobby", players: room.players, hostId: room.hostId });
     });
 
-    socket.on("join_room", ({ name, code }, cb) => {
+    socket.on("join_room", ({ name, code, avatar }, cb) => {
         const room = rooms.get(code.toUpperCase());
         if (!room) return cb({ error: "الغرفة غير موجودة" });
         if (room.state !== "lobby") return cb({ error: "اللعبة بدأت بالفعل" });
         if (room.players.length >= 14) return cb({ error: "الغرفة ممتلئة (الحد الأقصى 14)" });
         
-        room.players.push({ id: socket.id, name, role: null, isAlive: true });
+        room.players.push({ id: socket.id, name, avatar, role: null, isAlive: true });
         socket.join(room.code); socket.data.roomCode = room.code;
         io.to(room.code).emit("room_update", { players: room.players, hostId: room.hostId });
         cb({ ok: true, code: room.code, state: "lobby", players: room.players, hostId: room.hostId });
@@ -173,4 +173,3 @@ function checkWin(room) {
 
 const PORT = process.env.PORT || 3000;
 httpServer.listen(PORT, "0.0.0.0", () => console.log(`Server running on port ${PORT}`));
-// Update
