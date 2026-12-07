@@ -42,6 +42,11 @@
         body.lang-en .player-item { border-right: none; border-left: 4px solid var(--gold); }
         .player-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
 
+        /* حالة الاتصال */
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-left: 5px; }
+        .status-dot.online { background-color: #4CAF50; box-shadow: 0 0 5px #4CAF50; }
+        .status-dot.offline { background-color: #f44336; }
+
         .game-header { position: fixed; top: 55px; width: 100%; max-width: 380px; background: rgba(23,23,23,0.9); border: 1px solid #333; padding: 15px; border-radius: 12px; text-align: center; z-index: 90; backdrop-filter: blur(5px); }
         .game-phase-title { font-size: 22px; color: var(--gold); font-weight: 800; }
         .game-timer { font-size: 16px; color: #fff; margin-top: 5px; }
@@ -105,6 +110,13 @@
         .tab { flex: 1; text-align: center; padding: 10px; color: var(--text2); cursor: pointer; font-weight: bold; }
         .tab.active { color: var(--gold); border-bottom: 2px solid var(--gold); }
         .search-result-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #222; margin-bottom: 5px; border-radius: 6px; }
+
+        /* الشات الخاص */
+        .dm-container { position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: #111; z-index: 500; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s ease; }
+        .dm-container.active { transform: translateX(0); }
+        .dm-header { background: var(--card); padding: 15px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--gold); }
+        .dm-body { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .dm-input { padding: 15px; background: #000; display: flex; gap: 5px; }
     </style>
 </head>
 <body class="lang-ar" dir="rtl">
@@ -113,7 +125,7 @@
 
     <div class="top-bar">
         <div class="top-bar-left">
-            <button class="icon-btn hidden" id="homeBtn" onclick="confirmLeave()"><i class="fa-solid fa-house"></i></button>
+            <button class="icon-btn hidden" id="homeBtn" onclick="showLeaveConfirm()"><i class="fa-solid fa-house"></i></button>
         </div>
         <div class="top-bar-right">
             <button class="icon-btn" id="muteBtn" onclick="toggleMute()"><i class="fa-solid fa-volume-high"></i></button>
@@ -128,14 +140,14 @@
         <div id="auth-screen" style="width: 100%;">
             <div class="card">
                 <div class="tabs">
-                    <div class="tab active" id="tab-login" onclick="switchAuthTab('login')">دخول</div>
-                    <div class="tab" id="tab-register" onclick="switchAuthTab('register')">حساب جديد</div>
+                    <div class="tab active" id="tab-login" onclick="switchAuthTab('login')" data-i18n="loginTab">دخول</div>
+                    <div class="tab" id="tab-register" onclick="switchAuthTab('register')" data-i18n="registerTab">حساب جديد</div>
                 </div>
                 
                 <div id="login-form">
-                    <input type="text" id="loginUser" placeholder="اسم المستخدم" dir="auto">
-                    <input type="password" id="loginPass" placeholder="الباسورد">
-                    <button class="btn-gold" onclick="login()">دخول</button>
+                    <input type="text" id="loginUser" placeholder="اسم المستخدم" dir="auto" data-i18n="usernamePlaceholder">
+                    <input type="password" id="loginPass" placeholder="الباسورد" data-i18n="passwordPlaceholder">
+                    <button class="btn-gold" onclick="login()" data-i18n="loginBtn">دخول</button>
                 </div>
 
                 <div id="register-form" class="hidden">
@@ -144,9 +156,9 @@
                         <label for="avatarUpload" class="avatar-label"><i class="fa-solid fa-camera"></i> اختر صورتك (اختياري)</label>
                         <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
                     </div>
-                    <input type="text" id="regUser" placeholder="اسم المستخدم الجديد" dir="auto">
-                    <input type="password" id="regPass" placeholder="الباسورد">
-                    <button class="btn-gold" onclick="register()">تسجيل</button>
+                    <input type="text" id="regUser" placeholder="اسم المستخدم الجديد" dir="auto" data-i18n="usernamePlaceholder">
+                    <input type="password" id="regPass" placeholder="الباسورد" data-i18n="passwordPlaceholder">
+                    <button class="btn-gold" onclick="register()" data-i18n="registerBtn">تسجيل</button>
                 </div>
             </div>
         </div>
@@ -159,30 +171,40 @@
                     <h3 id="userNameDisplay" style="color: var(--gold); margin: 0;"></h3>
                 </div>
                 
-                <input type="text" id="roomCodeInput" placeholder="كود الغرفة" dir="auto">
+                <input type="text" id="roomCodeInput" placeholder="كود الغرفة" dir="auto" data-i18n="roomCodePlaceholder">
                 <div style="display: flex; gap: 10px;">
-                    <button class="btn-gold" onclick="createRoom()">إنشاء غرفة</button>
-                    <button class="btn-red" onclick="joinRoom()">انضمام</button>
+                    <button class="btn-gold" onclick="createRoom()" data-i18n="createRoomBtn">إنشاء غرفة</button>
+                    <button class="btn-red" onclick="joinRoom()" data-i18n="joinRoomBtn">انضمام</button>
                 </div>
             </div>
 
-            <!-- قسم البحث -->
+            <!-- قسم الأصدقاء والبحث -->
             <div class="card">
-                <h3 style="color: var(--gold); margin-top: 0;">ابحث عن أصدقائك</h3>
-                <input type="text" id="searchInput" placeholder="اكتب اسم صاحبك..." onkeyup="searchUsers()" dir="auto">
-                <div id="searchResults" style="margin-top: 10px;"></div>
+                <div class="tabs">
+                    <div class="tab active" id="tab-friends" onclick="switchHomeTab('friends')" data-i18n="friendsTab">الأصدقاء</div>
+                    <div class="tab" id="tab-search" onclick="switchHomeTab('search')" data-i18n="searchTab">بحث</div>
+                </div>
+                
+                <div id="friends-section">
+                    <div id="friends-list"></div>
+                </div>
+
+                <div id="search-section" class="hidden">
+                    <input type="text" id="searchInput" placeholder="اكتب اسم صاحبك..." onkeyup="searchUsers()" dir="auto" data-i18n="searchPlaceholder">
+                    <div id="searchResults" style="margin-top: 10px;"></div>
+                </div>
             </div>
             
-            <button class="btn-gray" onclick="logout()" style="margin-top: 10px;">تسجيل خروج</button>
+            <button class="btn-gray" onclick="logout()" style="margin-top: 10px;" data-i18n="logoutBtn">تسجيل خروج</button>
         </div>
 
         <!-- شاشة اللوبي -->
         <div id="lobby-screen" class="hidden" style="width: 100%;">
             <div class="card">
-                <div class="room-code-display">كود الغرفة: <span id="roomCode"></span></div>
+                <div class="room-code-display"><span data-i18n="roomCodeLabel">كود الغرفة</span>: <span id="roomCode"></span></div>
                 <div id="players"></div>
                 <div id="player-status" style="text-align:center; color:var(--gold); margin:15px 0; font-weight:bold;"></div>
-                <button id="startBtn" class="btn-gold hidden" onclick="startGame()">ابدأ اللعبة</button>
+                <button id="startBtn" class="btn-gold hidden" onclick="startGame()" data-i18n="startGameBtn">ابدأ اللعبة</button>
             </div>
         </div>
     </div>
@@ -192,49 +214,89 @@
         <div class="game-header">
             <div class="game-phase-title" id="gamePhase">الليل</div>
             <div class="game-timer" id="gameTimer">45 ثانية</div>
-            <button class="btn-gray" onclick="viewMyRole()" style="margin-top: 10px; padding: 5px; font-size: 14px; width: auto; margin: 10px auto 0 auto;"><i class="fa-solid fa-id-card"></i> عرض دوري</button>
+            <button class="btn-gray" onclick="viewMyRole()" style="margin-top: 10px; padding: 5px; font-size: 14px; width: auto; margin: 10px auto 0 auto;" data-i18n="viewRoleBtn"><i class="fa-solid fa-id-card"></i> عرض دوري</button>
+            <!-- زر لفتح الشات الخاص جوة اللعبة -->
+            <button class="btn-gray" onclick="toggleDM()" style="margin-top: 5px; padding: 5px; font-size: 14px; width: auto; margin: 5px auto 0 auto;"><i class="fa-solid fa-comments"></i> الشات الخاص</button>
         </div>
+
         <div class="action-area hidden" id="action-area">
             <div class="action-prompt" id="actionPrompt">اختر شخصاً:</div>
             <div class="targets-list" id="actionTargets"></div>
         </div>
     </div>
 
+    <!-- شاشة الموت -->
     <div class="dead-overlay" id="dead-overlay">
         <div class="dead-title">☠️</div>
-        <div class="dead-sub">أنت ميت! تفرج على الباقي</div>
+        <div class="dead-sub" data-i18n="deadMsg">أنت ميت! تفرج على الباقي</div>
     </div>
 
+    <!-- الشات العام -->
     <div id="chat-container" class="chat-container hidden">
         <div id="chat-messages" class="chat-messages"></div>
         <div class="chat-input-group">
-            <input type="text" id="chatInput" placeholder="اكتب هنا..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+            <input type="text" id="chatInput" placeholder="اكتب هنا..." onkeypress="if(event.key === 'Enter') sendChatMessage()" data-i18n="chatPlaceholder">
             <button onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
     </div>
 
+    <!-- الشات الخاص (DM) -->
+    <div id="dm-container" class="dm-container">
+        <div class="dm-header">
+            <button class="icon-btn" onclick="toggleDM()" style="color: #fff;"><i class="fa-solid fa-arrow-right"></i></button>
+            <img id="dmAvatar" class="player-avatar" style="width: 30px; height: 30px;">
+            <h3 id="dmName" style="color: var(--gold); margin: 0; font-size: 18px;"></h3>
+        </div>
+        <div id="dm-body" class="dm-body"></div>
+        <div class="dm-input">
+            <input type="text" id="dmInput" placeholder="رسالة خاصة..." onkeypress="if(event.key === 'Enter') sendDM()" style="margin:0; padding:10px; background:#222;">
+            <button class="btn-gold" style="margin:0; width:50px; padding:0;" onclick="sendDM()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- كارت 3D -->
     <div id="role-reveal" class="reveal-overlay">
         <div class="flip-card" id="flipCard">
             <div class="card-front">
                 <div class="q-mark">?</div>
-                <h2>تم توزيع الأدوار</h2>
-                <p>اضغط لقلب البطاقة واكتشاف دورك</p>
-                <button class="flip-btn" onclick="flipCard()" style="margin-top:20px;">اكشف دوري</button>
+                <h2 data-i18n="revealTitle">تم توزيع الأدوار</h2>
+                <p data-i18n="revealDesc">اضغط لقلب البطاقة واكتشاف دورك</p>
+                <button class="flip-btn" onclick="flipCard()" style="margin-top:20px;" data-i18n="flipBtn">اكشف دوري</button>
             </div>
+            
             <div class="card-back" id="card-back-bg">
                 <div class="role-content">
                     <div id="reveal-title" class="reveal-title">طبيب</div>
                     <div id="reveal-desc" class="reveal-desc">أنت المنقذ...</div>
-                    <button class="flip-btn" onclick="closeRoleReveal()">فهمت، ابدأ اللعبة</button>
+                    <button class="flip-btn" onclick="closeRoleReveal()" data-i18n="understandBtn">فهمت، ابدأ اللعبة</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- مودال تأكيد الخروج (فخم) -->
+    <div id="leave-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--gold);" data-i18n="confirmLeave">هل أنت متأكد من الخروج؟</h2>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn-gold" onclick="confirmLeave()" data-i18n="yesBtn">نعم</button>
+                <button class="btn-red" onclick="toggleModal('leave-modal')" data-i18n="noBtn">لا</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الإعدادات -->
     <div id="settings-modal" class="modal">
         <div class="modal-content">
-            <h2 style="color:var(--gold);">الإعدادات</h2>
-            <button class="close-modal" onclick="toggleModal('settings-modal')">إغلاق</button>
+            <h2 style="color:var(--gold);" data-i18n="settingsTitle">الإعدادات</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0; color: #fff;">
+                <span data-i18n="languageLabel">اللغة:</span>
+                <select id="langSelect" onchange="changeLanguage(this.value)" style="padding:10px; border-radius:6px; background:#000; color:#fff; border:1px solid var(--gold);">
+                    <option value="ar">العربية</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <button class="close-modal" onclick="toggleModal('settings-modal')" data-i18n="closeBtn">إغلاق</button>
         </div>
     </div>
 
@@ -258,105 +320,91 @@
         let soundEnabled = true;
         let currentRoomCode = "";
         let base64Avatar = ""; 
+        let currentChatTarget = ""; 
 
-        let audioCtx = null;
-        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
-        function playSound(type) {
-            if (!soundEnabled) return; initAudio(); if (!audioCtx) return;
-            const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain(); osc.connect(gainNode); gainNode.connect(audioCtx.destination);
-            const now = audioCtx.currentTime;
-            if (type === 'click') { osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.1); gainNode.gain.setValueAtTime(0.3, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1); osc.start(now); osc.stop(now + 0.1); }
-            else if (type === 'night') { osc.type = 'triangle'; osc.frequency.setValueAtTime(150, now); osc.frequency.linearRampToValueAtTime(80, now + 1.5); gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.linearRampToValueAtTime(0.01, now + 1.5); osc.start(now); osc.stop(now + 1.5); }
-            else if (type === 'death') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(100, now); osc.frequency.exponentialRampToValueAtTime(20, now + 0.5); gainNode.gain.setValueAtTime(0.5, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5); osc.start(now); osc.stop(now + 0.5); }
-        }
-        function toggleMute() {
-            soundEnabled = !soundEnabled;
-            document.getElementById('muteBtn').innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
-            if(soundEnabled) playSound('click');
+        // الترجمات
+        const translations = {
+            ar: {
+                loginTab: "دخول", registerTab: "حساب جديد",
+                usernamePlaceholder: "اسم المستخدم", passwordPlaceholder: "الباسورد",
+                loginBtn: "دخول", registerBtn: "تسجيل",
+                roomCodePlaceholder: "كود الغرفة", createRoomBtn: "إنشاء غرفة", joinRoomBtn: "انضمام",
+                friendsTab: "الأصدقاء", searchTab: "بحث", searchPlaceholder: "ابحث عن صديق...",
+                logoutBtn: "تسجيل خروج", roomCodeLabel: "كود الغرفة", startGameBtn: "ابدأ اللعبة",
+                deadMsg: "أنت ميت! تفرج على الباقي", chatPlaceholder: "اكتب هنا...",
+                revealTitle: "تم توزيع الأدوار", revealDesc: "اضغط لقلب البطاقة", flipBtn: "اكشف دوري",
+                understandBtn: "فهمت، ابدأ", settingsTitle: "الإعدادات", languageLabel: "اللغة:", closeBtn: "إغلاق",
+                confirmLeave: "هل أنت متأكد من الخروج؟", yesBtn: "نعم", noBtn: "لا", viewRoleBtn: "عرض دوري"
+            },
+            en: {
+                loginTab: "Login", registerTab: "Register",
+                usernamePlaceholder: "Username", passwordPlaceholder: "Password",
+                loginBtn: "Login", registerBtn: "Register",
+                roomCodePlaceholder: "Room Code", createRoomBtn: "Create Room", joinRoomBtn: "Join",
+                friendsTab: "Friends", searchTab: "Search", searchPlaceholder: "Search friend...",
+                logoutBtn: "Logout", roomCodeLabel: "Room Code", startGameBtn: "Start Game",
+                deadMsg: "You are dead! Spectate", chatPlaceholder: "Type here...",
+                revealTitle: "Roles Assigned", revealDesc: "Tap to flip", flipBtn: "Reveal Role",
+                understandBtn: "Got it", settingsTitle: "Settings", languageLabel: "Language:", closeBtn: "Close",
+                confirmLeave: "Are you sure you want to leave?", yesBtn: "Yes", noBtn: "No", viewRoleBtn: "View Role"
+            }
+        };
+        let currentLang = localStorage.getItem('mafia_lang') || 'ar';
+
+        // تحويل النصوص عند تغيير اللغة
+        function changeLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('mafia_lang', lang);
+            document.body.className = `lang-${lang}`;
+            document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(translations[lang][key]) {
+                    if (el.tagName === 'INPUT') el.placeholder = translations[lang][key];
+                    else el.innerText = translations[lang][key];
+                }
+            });
+            if(currentUser) loadFriends();
         }
 
-        function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.innerText = msg;
-            toast.classList.add('show');
-            setTimeout(() => { toast.classList.remove('show'); }, 3000);
-        }
-
-        // --- Auth Logic ---
-        function switchAuthTab(tab) {
+        // --- الأصدقاء والشات الخاص ---
+        function switchHomeTab(tab) {
             playSound('click');
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('#home-screen .tab').forEach(t => t.classList.remove('active'));
             document.getElementById(`tab-${tab}`).classList.add('active');
-            if(tab === 'login') {
-                document.getElementById('login-form').classList.remove('hidden');
-                document.getElementById('register-form').classList.add('hidden');
+            
+            if(tab === 'friends') {
+                document.getElementById('friends-section').classList.remove('hidden');
+                document.getElementById('search-section').classList.add('hidden');
+                loadFriends();
             } else {
-                document.getElementById('login-form').classList.add('hidden');
-                document.getElementById('register-form').classList.remove('hidden');
+                document.getElementById('friends-section').classList.add('hidden');
+                document.getElementById('search-section').classList.remove('hidden');
             }
         }
 
-        function previewAvatar(e) {
-            const file = e.target.files[0];
-            if(file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    base64Avatar = event.target.result;
-                    const img = document.getElementById('avatarPreview');
-                    img.src = base64Avatar;
-                    img.style.display = 'block';
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        async function register() {
-            const username = document.getElementById('regUser').value;
-            const password = document.getElementById('regPass').value;
-            if(!username || !password) return showToast("اكتب الاسم والباسورد!");
-
-            playSound('click');
-            const res = await fetch('/api/register', {
-                method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ username, password, avatar: base64Avatar })
+        function loadFriends() {
+            socket.emit('get_my_friends', (friends) => {
+                const list = document.getElementById('friends-list');
+                list.innerHTML = '';
+                if(friends.length === 0) list.innerHTML = '<p style="text-align:center; color:#666;">لا يوجد أصدقاء بعد.</p>';
+                
+                friends.forEach(f => {
+                    const statusClass = f.online ? 'online' : 'offline';
+                    list.innerHTML += `
+                        <div class="search-result-item">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img src="${f.avatar}" class="player-avatar">
+                                <span>${f.username}</span>
+                                <div class="status-dot ${statusClass}"></div>
+                            </div>
+                            ${f.online ? `<button class="btn-gold" style="width:auto; padding:5px 10px; margin:0;" onclick="openDM('${f.username}', '${f.avatar}')"><i class="fa-solid fa-comment"></i></button>` : ''}
+                        </div>`;
+                });
             });
-            const data = await res.json();
-            if(data.ok) {
-                showToast("تم التسجيل بنجاح! سجل دخولك.");
-                switchAuthTab('login');
-                document.getElementById('loginUser').value = username;
-            } else {
-                showToast(data.error);
-            }
         }
 
-        async function login() {
-            const username = document.getElementById('loginUser').value;
-            const password = document.getElementById('loginPass').value;
-            if(!username || !password) return showToast("اكتب الاسم والباسورد!");
-
-            playSound('click');
-            const res = await fetch('/api/login', {
-                method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ username, password })
-            });
-            const data = await res.json();
-            if(data.ok) {
-                currentUser = data.user;
-                document.getElementById('auth-screen').classList.add('hidden');
-                document.getElementById('home-screen').classList.remove('hidden');
-                document.getElementById('userAvatar').src = currentUser.avatar;
-                document.getElementById('userNameDisplay').innerText = currentUser.username;
-                socket.emit('user_connected', currentUser.username);
-            } else {
-                showToast(data.error);
-            }
-        }
-
-        function logout() { location.reload(); }
-
-        // --- Search Logic ---
         function searchUsers() {
             const query = document.getElementById('searchInput').value;
             socket.emit('search_users', query, (results) => {
@@ -369,17 +417,124 @@
                                 <img src="${u.avatar}" class="player-avatar">
                                 <span>${u.username}</span>
                             </div>
-                            <i class="fa-solid fa-user-plus" style="color: var(--gold);"></i>
+                            <button class="btn-gold" style="width:auto; padding:5px 10px; margin:0;" onclick="addFriend('${u.username}')"><i class="fa-solid fa-user-plus"></i> إضافة</button>
                         </div>`;
                 });
             });
         }
 
-        // --- Game Logic ---
+        function addFriend(username) {
+            socket.emit('add_friend', username, (res) => {
+                if(res.ok) {
+                    showToast("تمت الإضافة بنجاح!");
+                    loadFriends();
+                } else {
+                    showToast(res.error);
+                }
+            });
+        }
+
+        // الشات الخاص
+        function openDM(username, avatar) {
+            currentChatTarget = username;
+            document.getElementById('dmName').innerText = username;
+            document.getElementById('dmAvatar').src = avatar;
+            document.getElementById('dm-container').classList.add('active');
+            document.getElementById('dm-body').innerHTML = ''; // مسح الرسايل القديمة
+        }
+
+        function toggleDM() {
+            document.getElementById('dm-container').classList.toggle('active');
+        }
+
+        function sendDM() {
+            const input = document.getElementById('dmInput');
+            const text = input.value.trim();
+            if(text !== '') {
+                socket.emit('private_message', { to: currentChatTarget, text: text, senderName: currentUser.username });
+                const msgEl = document.createElement('div');
+                msgEl.className = 'chat-message mine';
+                msgEl.innerText = text;
+                document.getElementById('dm-body').appendChild(msgEl);
+                input.value = '';
+                document.getElementById('dm-body').scrollTop = document.getElementById('dm-body').scrollHeight;
+            }
+        }
+
+        socket.on('private_message', (data) => {
+            if (document.getElementById('dm-container').classList.contains('active') && currentChatTarget === data.from) {
+                const msgEl = document.createElement('div');
+                msgEl.className = 'chat-message';
+                msgEl.innerHTML = `<span class="sender">${data.from}</span>${data.text}`;
+                document.getElementById('dm-body').appendChild(msgEl);
+                document.getElementById('dm-body').scrollTop = document.getElementById('dm-body').scrollHeight;
+            } else {
+                showToast(`رسالة جديدة من ${data.from}: ${data.text}`);
+            }
+        });
+
+        socket.on('friend_status_update', (data) => {
+            if(document.getElementById('tab-friends').classList.contains('active')) loadFriends();
+        });
+
+        // --- الأساسيات والسيرفر ---
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+        function playSound(type) {
+            if (!soundEnabled) return; initAudio(); if (!audioCtx) return;
+            const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain(); osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            if (type === 'click') { osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.1); gainNode.gain.setValueAtTime(0.3, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1); osc.start(now); osc.stop(now + 0.1); }
+        }
+        function toggleMute() { soundEnabled = !soundEnabled; document.getElementById('muteBtn').innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>'; }
+        function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
+        function showLeaveConfirm() { toggleModal('leave-modal'); }
+        function confirmLeave() { socket.emit("leave_room"); location.reload(); }
+        function showToast(msg) { const toast = document.getElementById('toast'); toast.innerText = msg; toast.classList.add('show'); setTimeout(() => { toast.classList.remove('show'); }, 3000); }
+
         socket.on('connect', () => { myId = socket.id; });
 
+        // Auth
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            if(tab === 'login') { document.getElementById('login-form').classList.remove('hidden'); document.getElementById('register-form').classList.add('hidden'); }
+            else { document.getElementById('login-form').classList.add('hidden'); document.getElementById('register-form').classList.remove('hidden'); }
+        }
+
+        function previewAvatar(e) {
+            const file = e.target.files[0];
+            if(file) { const reader = new FileReader(); reader.onload = function(event) { base64Avatar = event.target.result; const img = document.getElementById('avatarPreview'); img.src = base64Avatar; img.style.display = 'block'; }; reader.readAsDataURL(file); }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUser').value; const password = document.getElementById('regPass').value;
+            if(!username || !password) return showToast("اكتب الاسم والباسورد!");
+            const res = await fetch('/api/register', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ username, password, avatar: base64Avatar }) });
+            const data = await res.json();
+            if(data.ok) { showToast("تم التسجيل!"); switchAuthTab('login'); document.getElementById('loginUser').value = username; }
+            else { showToast(data.error); }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUser').value; const password = document.getElementById('loginPass').value;
+            if(!username || !password) return showToast("اكتب الاسم والباسورد!");
+            const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ username, password }) });
+            const data = await res.json();
+            if(data.ok) {
+                currentUser = data.user;
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('home-screen').classList.remove('hidden');
+                document.getElementById('userAvatar').src = currentUser.avatar;
+                document.getElementById('userNameDisplay').innerText = currentUser.username;
+                socket.emit('user_connected', currentUser.username);
+                loadFriends();
+            } else { showToast(data.error); }
+        }
+
+        function logout() { location.reload(); }
+
+        // Game Logic
         function createRoom() {
-            if(!currentUser) return;
             socket.emit('create_room', { username: currentUser.username, avatar: currentUser.avatar }, (res) => {
                 if(res.ok) { isHost = true; currentRoomCode = res.code; showLobby(res.code, res.players); }
             });
@@ -402,33 +557,20 @@
             updatePlayers(players);
         }
 
-        socket.on('room_update', (data) => { 
-            if (data.hostId === myId) isHost = true; 
-            updatePlayers(data.players); 
-        });
+        socket.on('room_update', (data) => { if (data.hostId === myId) isHost = true; updatePlayers(data.players); });
 
         function updatePlayers(players) {
             currentPlayers = players;
-            const div = document.getElementById('players');
-            const statusDiv = document.getElementById('player-status');
+            const div = document.getElementById('players'); const statusDiv = document.getElementById('player-status');
             if(!div || !statusDiv) return; 
-            
             div.innerHTML = '';
-            const uniquePlayers = [];
-            const map = new Map();
+            const uniquePlayers = []; const map = new Map();
             for (const item of players) { if(!map.has(item.id)){ map.set(item.id, true); uniquePlayers.push(item); } }
             
-            uniquePlayers.forEach(p => {
-                div.innerHTML += `<div class="player-item"><img src="${p.avatar}" class="player-avatar"><span>${p.name}</span></div>`;
-            });
+            uniquePlayers.forEach(p => { div.innerHTML += `<div class="player-item"><img src="${p.avatar}" class="player-avatar"><span>${p.name}</span></div>`; });
             
-            if (uniquePlayers.length < 4) {
-                statusDiv.innerHTML = `تحتاج (${4 - uniquePlayers.length}) لاعبين للبدء.`;
-                document.getElementById('startBtn').classList.add('hidden');
-            } else {
-                statusDiv.innerHTML = `العدد مكتمل!`;
-                if(isHost) document.getElementById('startBtn').classList.remove('hidden');
-            }
+            if (uniquePlayers.length < 4) { statusDiv.innerHTML = `تحتاج (${4 - uniquePlayers.length}) لاعبين.`; document.getElementById('startBtn').classList.add('hidden'); } 
+            else { statusDiv.innerHTML = `العدد مكتمل!`; if(isHost) document.getElementById('startBtn').classList.remove('hidden'); }
         }
 
         function startGame() { socket.emit('start_game'); }
@@ -438,33 +580,27 @@
             document.getElementById('main-container').classList.add('hidden'); 
             document.getElementById('game-screen').classList.remove('hidden');
             document.getElementById('chat-container').classList.remove('hidden');
+            document.getElementById('homeBtn').classList.remove('hidden');
         });
 
         socket.on('role_assigned', (data) => {
-            myRole = data.role;
-            showRoleCard(data.role);
+            myRole = data.role; showRoleCard(data.role);
             document.getElementById('flipCard').classList.remove('flipped');
             document.getElementById('role-reveal').classList.add('active');
-            playSound('night');
         });
 
-        function viewMyRole() {
-            if(!myRole) return;
-            showRoleCard(myRole);
-            document.getElementById('flipCard').classList.remove('flipped');
-            document.getElementById('role-reveal').classList.add('active');
-        }
+        function viewMyRole() { if(!myRole) return; showRoleCard(myRole); document.getElementById('flipCard').classList.remove('flipped'); document.getElementById('role-reveal').classList.add('active'); }
 
         socket.on('phase_change', (data) => {
-            document.getElementById('gamePhase').innerText = data.phase === 'night' ? 'الليل 🌙' : (data.phase === 'day' ? 'النهار ☀️' : 'التصويت 🗳️');
-            document.getElementById('gameTimer').innerText = data.timeLeft + ' ثانية';
+            const phaseNames = { night: 'الليل 🌙', day: 'النهار ☀️', voting: 'التصويت 🗳️' };
+            const phaseEn = { night: 'Night 🌙', day: 'Day ☀️', voting: 'Voting 🗳️' };
+            document.getElementById('gamePhase').innerText = currentLang === 'ar' ? phaseNames[data.phase] : phaseEn[data.phase];
+            document.getElementById('gameTimer').innerText = data.timeLeft + 's';
             document.getElementById('action-area').classList.add('hidden');
-            if (data.phase === 'night') playSound('night');
         });
 
-        socket.on('tick', (data) => { document.getElementById('gameTimer').innerText = data.timeLeft + ' ثانية'; });
-
-        socket.on('night_result', (data) => { addChatMsg("النظام", data.message); });
+        socket.on('tick', (data) => { document.getElementById('gameTimer').innerText = data.timeLeft + 's'; });
+        socket.on('night_result', (data) => { addChatMsg("System", data.message); });
 
         socket.on('role_assigned', (data) => {
             if(data.role === 'mafia') setTimeout(() => { showActionArea('kill', 'اختر ضحية:'); }, 4000); 
@@ -474,14 +610,8 @@
 
         function showActionArea(action, text) {
             if(!currentPlayers.some(p => p.id === myId && p.isAlive)) return; 
-            const area = document.getElementById('action-area');
-            const prompt = document.getElementById('actionPrompt');
-            const targets = document.getElementById('actionTargets');
-            
-            area.classList.remove('hidden');
-            prompt.innerText = text;
-            targets.innerHTML = '';
-            
+            const area = document.getElementById('action-area'); const prompt = document.getElementById('actionPrompt'); const targets = document.getElementById('actionTargets');
+            area.classList.remove('hidden'); prompt.innerText = text; targets.innerHTML = '';
             currentPlayers.forEach(p => {
                 if(p.isAlive && (p.id !== myId || action === 'save')) {
                     targets.innerHTML += `<div class="target-item" onclick="handleAction('${action}', '${p.id}')"><div style="display:flex;align-items:center;gap:8px;"><img src="${p.avatar}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;"><span>${p.name}</span></div><i class="fa-solid fa-crosshairs" style="color:var(--gold);"></i></div>`;
@@ -492,62 +622,39 @@
         function handleAction(action, targetId) {
             socket.emit('night_action', { action, targetId });
             document.getElementById('action-area').classList.add('hidden');
-            addChatMsg("النظام", "تم تنفيذ الحركة.");
+            addChatMsg("System", "تم تنفيذ الحركة.");
         }
 
-        socket.on('detective_result', (data) => {
-            showToast(`النتيجة: ${data.targetName} هو ${data.isMafia ? 'مافيا! 🔪' : 'مواطن بريء 🧑‍🌾'}`);
-        });
+        socket.on('detective_result', (data) => { showToast(`النتيجة: ${data.targetName} هو ${data.isMafia ? 'مافيا! 🔪' : 'مواطن بريء 🧑‍🌾'}`); });
 
         function sendChatMessage() {
-            const input = document.getElementById('chatInput');
-            const text = input.value.trim();
-            if(text !== '') {
-                socket.emit('chat_message', { roomCode: currentRoomCode, text: text, senderName: currentUser.username });
-                input.value = '';
-            }
+            const input = document.getElementById('chatInput'); const text = input.value.trim();
+            if(text !== '') { socket.emit('chat_message', { roomCode: currentRoomCode, text: text, senderName: currentUser.username }); input.value = ''; }
         }
 
-        socket.on('chat_message', (data) => {
-            addChatMsg(data.senderName, data.text, data.senderId === myId);
-        });
+        socket.on('chat_message', (data) => { addChatMsg(data.senderName, data.text, data.senderId === myId); });
 
         function addChatMsg(sender, text, isMine = false) {
-            const chatDiv = document.getElementById('chat-messages');
-            const msgEl = document.createElement('div');
+            const chatDiv = document.getElementById('chat-messages'); const msgEl = document.createElement('div');
             msgEl.className = 'chat-message' + (isMine ? ' mine' : '');
             if(!isMine) msgEl.innerHTML = `<span class="sender">${sender}</span>${text}`;
             else msgEl.innerText = text;
-            chatDiv.appendChild(msgEl);
-            chatDiv.scrollTop = chatDiv.scrollHeight;
+            chatDiv.appendChild(msgEl); chatDiv.scrollTop = chatDiv.scrollHeight;
         }
 
-        socket.on('player_died', (id) => {
-            if(id === myId) {
-                document.getElementById('dead-overlay').classList.add('active');
-                playSound('death');
-                document.getElementById('action-area').classList.add('hidden');
-            }
-        });
-
-        socket.on('game_over', (data) => { 
-            playSound('death'); 
-            showToast("نهاية اللعبة: " + data.message);
-            document.getElementById('homeBtn').style.display = 'block'; 
-        });
+        socket.on('player_died', (id) => { if(id === myId) { document.getElementById('dead-overlay').classList.add('active'); document.getElementById('action-area').classList.add('hidden'); } });
+        socket.on('game_over', (data) => { showToast("نهاية اللعبة: " + data.message); setTimeout(() => location.reload(), 4000); });
 
         function showRoleCard(roleKey) {
             const roleData = { mafia: "مافيا", citizen: "مواطن", doctor: "طبيب", detective: "محقق" };
-            document.getElementById('reveal-title').innerText = roleData[roleKey] || roleKey;
-            const cardBack = document.getElementById('card-back-bg');
-            cardBack.className = 'card-back'; 
-            cardBack.classList.add(`role-${roleKey}`);
+            const roleDataEn = { mafia: "Mafia", citizen: "Citizen", doctor: "Doctor", detective: "Detective" };
+            document.getElementById('reveal-title').innerText = currentLang === 'ar' ? roleData[roleKey] : roleDataEn[roleKey];
+            const cardBack = document.getElementById('card-back-bg'); cardBack.className = 'card-back'; cardBack.classList.add(`role-${roleKey}`);
         }
-        function flipCard() { playSound('click'); document.getElementById('flipCard').classList.add('flipped'); }
-        function closeRoleReveal() { 
-            playSound('click'); 
-            document.getElementById('role-reveal').classList.remove('active'); 
-        }
+        function flipCard() { document.getElementById('flipCard').classList.add('flipped'); }
+        function closeRoleReveal() { document.getElementById('role-reveal').classList.remove('active'); }
+
+        window.onload = () => { changeLanguage(currentLang); document.getElementById('langSelect').value = currentLang; };
     </script>
 </body>
 </html>
