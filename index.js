@@ -32,7 +32,6 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', userSchema);
 
-// دالة للتحقق من صحة اليوزر (إنجليزي وأرقام بس)
 const isValidUsername = (username) => /^[a-zA-Z0-9_]{3,15}$/.test(username);
 
 app.post('/api/register', async (req, res) => {
@@ -126,6 +125,14 @@ io.on("connection", (socket) => {
         } catch(err) { cb({ error: "حدث خطأ" }); }
     });
 
+    // إضافة خيار إزالة صديق
+    socket.on("remove_friend", async (targetUsername, cb) => {
+        try {
+            await User.updateOne({ username: socket.data.username }, { $pull: { friends: targetUsername } });
+            cb({ ok: true });
+        } catch(err) { cb({ error: "حدث خطأ" }); }
+    });
+
     socket.on("private_message", ({ to, text, senderName }) => {
         const targetSocketId = onlineUsers.get(to);
         if (targetSocketId) io.to(targetSocketId).emit("private_message", { from: senderName, text });
@@ -157,7 +164,7 @@ io.on("connection", (socket) => {
         } catch (e) { cb({ error: "Error joining room" }); }
     });
 
-    // باقي كود اللعبة (البدء، القتل، التصويت) زي ما هو
+    // (باقي أكواد اللعب زي ما هي...)
     socket.on("start_game", () => {
         const room = rooms.get(socket.data.roomCode);
         if (!room || room.hostId !== socket.id) return;
