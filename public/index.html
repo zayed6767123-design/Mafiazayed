@@ -19,11 +19,11 @@
         * { box-sizing: border-box; font-family: var(--font-family); -webkit-tap-highlight-color: transparent; outline: none; }
         body { background: var(--bg); background-image: radial-gradient(circle at 50% 80%, #2a000e 0%, #000 60%); color: var(--text); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; transition: 0.3s; overflow-y: auto; overflow-x: hidden; }
         
-        .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; z-index: 2; margin-top: 60px; margin-bottom: 60px;}
+        .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; z-index: 2; margin-top: 70px; margin-bottom: 60px;}
         .top-logo { width: 130px; height: auto; margin-bottom: 20px; mix-blend-mode: screen; }
         
-        /* الشريط العلوي - في النص */
-        .top-bar { position: fixed; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: center; gap: 20px; align-items: center; padding: 10px 20px; z-index: 100; border-bottom: 1px solid var(--gold); backdrop-filter: blur(10px); }
+        /* الشريط العلوي */
+        .top-bar { position: fixed; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: center; gap: 25px; align-items: center; padding: 10px 20px; z-index: 100; border-bottom: 1px solid var(--gold); backdrop-filter: blur(10px); }
         .icon-btn { background: transparent; border: none; color: var(--gold); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: 0.3s; }
         .icon-btn:active { background: rgba(255,201,40,0.2); transform: scale(0.9); }
         
@@ -100,7 +100,7 @@
         .dead-title { font-size: 80px; color: #ff0000; font-weight: 900; text-shadow: 0 0 30px red; margin-bottom: 20px; }
         .dead-sub { font-size: 24px; color: #fff; font-weight: bold; background: #000; padding: 10px 20px; border-radius: 20px; border: 1px solid red; }
 
-        /* رفع الصورة (الحل السحري) */
+        /* رفع الصورة */
         .avatar-upload-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; cursor: pointer; }
         .avatar-preview { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); margin-bottom: 10px; display: block; background: #222; }
         .avatar-label { background: #333; color: var(--gold); padding: 10px 20px; border-radius: 25px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; border: 1px solid var(--gold); }
@@ -116,17 +116,23 @@
         .toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: var(--card); color: var(--text); padding: 15px 30px; border-radius: 8px; border: 1px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,0.8); font-weight: 700; font-size: 16px; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 9999; text-align: center; width: 80%; max-width: 300px; }
         .toast.show { bottom: 160px; }
         .toast.error { border-color: #f44336; color: #f44336; }
+
+        /* حقل الباسورد مع العين */
+        .password-container { position: relative; width: 100%; margin-bottom: 15px; }
+        .password-container input { margin-bottom: 0; padding-right: 40px; }
+        .toggle-password { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--gold); font-size: 18px; cursor: pointer; }
     </style>
 </head>
 <body class="lang-ar" dir="rtl">
 
     <div id="toast" class="toast">تنبيه</div>
 
-    <!-- الشريط العلوي - الأزرار بتظهر حسب الشاشة -->
+    <!-- الشريط العلوي - الأزرار دايماً ظاهرة -->
     <div class="top-bar" id="topBar">
-        <button class="icon-btn hidden" id="rulesBtn" onclick="toggleModal('rules-modal')"><i class="fa-solid fa-circle-info"></i></button>
-        <button class="icon-btn hidden" id="settingsBtn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></button>
-        <button class="icon-btn hidden" id="muteBtn" onclick="toggleMute()"><i class="fa-solid fa-volume-high"></i></button>
+        <button class="icon-btn" onclick="toggleModal('rules-modal')"><i class="fa-solid fa-circle-info"></i></button>
+        <button class="icon-btn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></button>
+        <button class="icon-btn" onclick="toggleMute()" id="muteBtn"><i class="fa-solid fa-volume-high"></i></button>
+        <button class="icon-btn" onclick="toggleModal('snap-modal')"><i class="fa-brands fa-snapchat"></i></button>
         <button class="icon-btn hidden" id="homeBtn" onclick="goHome()"><i class="fa-solid fa-house"></i></button>
     </div>
 
@@ -143,20 +149,25 @@
                 
                 <div id="login-form">
                     <input type="text" id="loginUser" placeholder="اسم المستخدم (اليوزر)">
-                    <input type="password" id="loginPass" placeholder="الباسورد">
+                    <div class="password-container">
+                        <input type="password" id="loginPass" placeholder="الباسورد">
+                        <i class="fa-solid fa-eye toggle-password" onclick="togglePassword('loginPass', this)"></i>
+                    </div>
                     <button class="btn-gold" onclick="login()">دخول</button>
                 </div>
 
                 <div id="register-form" class="hidden">
-                    <!-- الحل هنا: استخدمنا label for عشان يفتح المعرض -->
                     <label for="avatarUpload" class="avatar-upload-container">
                         <img id="avatarPreview" class="avatar-preview" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
                         <div class="avatar-label"><i class="fa-solid fa-camera"></i> اختر صورة (اختياري)</div>
                     </label>
                     <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
 
-                    <input type="text" id="regUser" placeholder="اسم المستخدم (للدخول)">
-                    <input type="password" id="regPass" placeholder="الباسورد">
+                    <input type="text" id="regUser" placeholder="اسم المستخدم (إنجليزي وأرقام)">
+                    <div class="password-container">
+                        <input type="password" id="regPass" placeholder="الباسورد">
+                        <i class="fa-solid fa-eye toggle-password" onclick="togglePassword('regPass', this)"></i>
+                    </div>
                     <button class="btn-gold" onclick="register()">تسجيل</button>
                 </div>
             </div>
@@ -309,6 +320,16 @@
         </div>
     </div>
 
+    <!-- نافذة السناب -->
+    <div id="snap-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--gold);">اقتراحات؟</h2>
+            <p style="color: #ccc;">تواصل مع المطور على السناب شات.</p>
+            <a href="https://www.snapchat.com/add/t67i9l" target="_blank" style="color: var(--gold); font-size: 24px; font-weight: bold; text-decoration: none;">t67i9l</a>
+            <button class="close-modal" onclick="toggleModal('snap-modal')">إغلاق</button>
+        </div>
+    </div>
+
     <!-- تأكيد الخروج -->
     <div id="leave-modal" class="modal">
         <div class="modal-content">
@@ -347,6 +368,19 @@
             if(soundEnabled) playSound('click');
         }
         
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
         function toggleModal(id) { 
             if(id === 'settings-modal' && !currentUser) return showToast("لازم تسجل دخول الأول!");
             document.getElementById(id).classList.toggle('active'); 
@@ -355,28 +389,13 @@
 
         function showToast(msg) { const toast = document.getElementById('toast'); toast.innerText = msg; toast.classList.add('show'); setTimeout(() => { toast.classList.remove('show'); }, 3000); }
 
-        // --- إدارة الأزرار العلوية (عشان تظهر وتختفي حسب الشاشة) ---
+        // --- إدارة الأزرار العلوية ---
         function updateTopBar(screen) {
-            const rulesBtn = document.getElementById('rulesBtn');
-            const settingsBtn = document.getElementById('settingsBtn');
-            const muteBtn = document.getElementById('muteBtn');
             const homeBtn = document.getElementById('homeBtn');
-
-            if(screen === 'auth') {
-                rulesBtn.classList.add('hidden');
-                settingsBtn.classList.add('hidden');
-                muteBtn.classList.add('hidden');
-                homeBtn.classList.add('hidden');
-            } else if(screen === 'home') {
-                rulesBtn.classList.remove('hidden');
-                settingsBtn.classList.remove('hidden');
-                muteBtn.classList.remove('hidden');
-                homeBtn.classList.add('hidden'); // مفيش زرار بيت وإنت في البيت أصلاً
-            } else if(screen === 'game') {
-                rulesBtn.classList.remove('hidden');
-                settingsBtn.classList.remove('hidden');
-                muteBtn.classList.remove('hidden');
+            if(screen === 'game') {
                 homeBtn.classList.remove('hidden'); // يظهر بس وقت اللعب
+            } else {
+                homeBtn.classList.add('hidden'); // يختفي في البيت والتسجيل
             }
         }
 
@@ -399,6 +418,10 @@
         async function register() {
             const username = document.getElementById('regUser').value; const password = document.getElementById('regPass').value;
             if(!username || !password) return showToast("اكتب الاسم والباسورد!");
+            
+            // التحقق من اليوزر (إنجليزي وأرقام)
+            if(!/^[a-zA-Z0-9_]{3,15}$/.test(username)) return showToast("اليوزر لازم يكون إنجليزي وأرقام (3-15 حرف)");
+
             const res = await fetch('/api/register', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ username, password, avatar: base64Avatar || undefined }) });
             const data = await res.json();
             if(data.ok) { showToast("تم التسجيل!"); switchAuthTab('login'); document.getElementById('loginUser').value = username; }
@@ -454,6 +477,7 @@
         async function saveUsername() {
             const newUser = document.getElementById('editUsername').value;
             if(!newUser) return;
+            if(!/^[a-zA-Z0-9_]{3,15}$/.test(newUser)) return showToast("اليوزر لازم يكون إنجليزي وأرقام (3-15 حرف)");
             await updateProfile({ newUsername: newUser });
         }
 
@@ -632,7 +656,6 @@
         function flipCard() { document.getElementById('flipCard').classList.add('flipped'); }
         function closeRoleReveal() { document.getElementById('role-reveal').classList.remove('active'); }
 
-        // تشغيل الشاشة الأولى بدون أزرار علوية
         updateTopBar('auth');
     </script>
 </body>
