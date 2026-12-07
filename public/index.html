@@ -17,10 +17,10 @@
         body.lang-en { --font-family: 'Montserrat', 'Almarai', sans-serif; direction: ltr; }
         
         * { box-sizing: border-box; font-family: var(--font-family); -webkit-tap-highlight-color: transparent; outline: none; }
-        body { background: var(--bg); background-image: radial-gradient(circle at 50% 80%, #2a000e 0%, #000 60%); color: var(--text); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; transition: 0.3s; overflow: hidden; }
+        body { background: var(--bg); background-image: radial-gradient(circle at 50% 80%, #2a000e 0%, #000 60%); color: var(--text); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; transition: 0.3s; overflow-y: auto; overflow-x: hidden; }
         
         .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; z-index: 2; margin-top: 40px; margin-bottom: 60px;}
-        .top-logo { width: 160px; height: auto; margin-bottom: 20px; mix-blend-mode: screen; }
+        .top-logo { width: 140px; height: auto; margin-bottom: 20px; mix-blend-mode: screen; }
         
         .top-bar { position: fixed; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; z-index: 100; border-bottom: 1px solid #333; backdrop-filter: blur(5px); }
         .top-bar-left, .top-bar-right { display: flex; gap: 10px; }
@@ -40,6 +40,7 @@
         
         .player-item { background: #222; padding: 10px; margin-bottom: 5px; border-radius: 6px; border-right: 4px solid var(--gold); display: flex; align-items: center; gap: 10px; }
         body.lang-en .player-item { border-right: none; border-left: 4px solid var(--gold); }
+        .player-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
 
         .game-header { position: fixed; top: 55px; width: 100%; max-width: 380px; background: rgba(23,23,23,0.9); border: 1px solid #333; padding: 15px; border-radius: 12px; text-align: center; z-index: 90; backdrop-filter: blur(5px); }
         .game-phase-title { font-size: 22px; color: var(--gold); font-weight: 800; }
@@ -95,6 +96,15 @@
         .toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: var(--card); color: var(--text); padding: 15px 30px; border-radius: 8px; border: 1px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,0.8); font-weight: 700; font-size: 16px; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 9999; text-align: center; width: 80%; max-width: 300px; }
         .toast.show { bottom: 160px; }
         .toast.error { border-color: #f44336; color: #f44336; }
+
+        /* ستايل خاص للتسجيل */
+        .avatar-upload-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
+        .avatar-preview { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); margin-bottom: 10px; display: none; }
+        .avatar-label { background: #333; color: var(--gold); padding: 8px 15px; border-radius: 20px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 5px; border: 1px solid var(--gold); }
+        .tabs { display: flex; margin-bottom: 15px; border-bottom: 1px solid #333; }
+        .tab { flex: 1; text-align: center; padding: 10px; color: var(--text2); cursor: pointer; font-weight: bold; }
+        .tab.active { color: var(--gold); border-bottom: 2px solid var(--gold); }
+        .search-result-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #222; margin-bottom: 5px; border-radius: 6px; }
     </style>
 </head>
 <body class="lang-ar" dir="rtl">
@@ -114,15 +124,59 @@
     <div class="container" id="main-container">
         <img src="/logo.png" class="top-logo" id="main-logo">
         
-        <div id="login-screen" style="width: 100%;">
+        <!-- شاشة تسجيل الدخول / إنشاء حساب -->
+        <div id="auth-screen" style="width: 100%;">
             <div class="card">
-                <input type="text" id="nameInput" placeholder="اسمك" dir="auto">
-                <button class="btn-gold" onclick="createRoom()">إنشاء غرفة</button>
-                <input type="text" id="codeInput" placeholder="كود الغرفة" dir="auto">
-                <button class="btn-red" onclick="joinRoom()">انضمام</button>
+                <div class="tabs">
+                    <div class="tab active" id="tab-login" onclick="switchAuthTab('login')">دخول</div>
+                    <div class="tab" id="tab-register" onclick="switchAuthTab('register')">حساب جديد</div>
+                </div>
+                
+                <div id="login-form">
+                    <input type="text" id="loginUser" placeholder="اسم المستخدم" dir="auto">
+                    <input type="password" id="loginPass" placeholder="الباسورد">
+                    <button class="btn-gold" onclick="login()">دخول</button>
+                </div>
+
+                <div id="register-form" class="hidden">
+                    <div class="avatar-upload-container">
+                        <img id="avatarPreview" class="avatar-preview">
+                        <label for="avatarUpload" class="avatar-label"><i class="fa-solid fa-camera"></i> اختر صورتك (اختياري)</label>
+                        <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
+                    </div>
+                    <input type="text" id="regUser" placeholder="اسم المستخدم الجديد" dir="auto">
+                    <input type="password" id="regPass" placeholder="الباسورد">
+                    <button class="btn-gold" onclick="register()">تسجيل</button>
+                </div>
             </div>
         </div>
 
+        <!-- الشاشة الرئيسية (بعد الدخول) -->
+        <div id="home-screen" class="hidden" style="width: 100%;">
+            <div class="card">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img id="userAvatar" class="avatar-preview" style="display: inline-block; width: 80px; height: 80px; margin-bottom: 10px;">
+                    <h3 id="userNameDisplay" style="color: var(--gold); margin: 0;"></h3>
+                </div>
+                
+                <input type="text" id="roomCodeInput" placeholder="كود الغرفة" dir="auto">
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-gold" onclick="createRoom()">إنشاء غرفة</button>
+                    <button class="btn-red" onclick="joinRoom()">انضمام</button>
+                </div>
+            </div>
+
+            <!-- قسم البحث -->
+            <div class="card">
+                <h3 style="color: var(--gold); margin-top: 0;">ابحث عن أصدقائك</h3>
+                <input type="text" id="searchInput" placeholder="اكتب اسم صاحبك..." onkeyup="searchUsers()" dir="auto">
+                <div id="searchResults" style="margin-top: 10px;"></div>
+            </div>
+            
+            <button class="btn-gray" onclick="logout()" style="margin-top: 10px;">تسجيل خروج</button>
+        </div>
+
+        <!-- شاشة اللوبي -->
         <div id="lobby-screen" class="hidden" style="width: 100%;">
             <div class="card">
                 <div class="room-code-display">كود الغرفة: <span id="roomCode"></span></div>
@@ -133,13 +187,13 @@
         </div>
     </div>
 
+    <!-- واجهة اللعب -->
     <div id="game-screen" class="hidden" style="width: 100%;">
         <div class="game-header">
             <div class="game-phase-title" id="gamePhase">الليل</div>
             <div class="game-timer" id="gameTimer">45 ثانية</div>
             <button class="btn-gray" onclick="viewMyRole()" style="margin-top: 10px; padding: 5px; font-size: 14px; width: auto; margin: 10px auto 0 auto;"><i class="fa-solid fa-id-card"></i> عرض دوري</button>
         </div>
-
         <div class="action-area hidden" id="action-area">
             <div class="action-prompt" id="actionPrompt">اختر شخصاً:</div>
             <div class="targets-list" id="actionTargets"></div>
@@ -167,7 +221,6 @@
                 <p>اضغط لقلب البطاقة واكتشاف دورك</p>
                 <button class="flip-btn" onclick="flipCard()" style="margin-top:20px;">اكشف دوري</button>
             </div>
-            
             <div class="card-back" id="card-back-bg">
                 <div class="role-content">
                     <div id="reveal-title" class="reveal-title">طبيب</div>
@@ -181,19 +234,11 @@
     <div id="settings-modal" class="modal">
         <div class="modal-content">
             <h2 style="color:var(--gold);">الإعدادات</h2>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0; color: #fff;">
-                <span>اللغة:</span>
-                <select id="langSelect" onchange="changeLanguage(this.value)" style="padding:10px; border-radius:6px; background:#000; color:#fff; border:1px solid var(--gold);">
-                    <option value="ar">العربية</option>
-                    <option value="en">English</option>
-                </select>
-            </div>
             <button class="close-modal" onclick="toggleModal('settings-modal')">إغلاق</button>
         </div>
     </div>
 
     <button class="snap-btn" onclick="toggleModal('snap-modal')"><i class="fa-brands fa-snapchat"></i></button>
-
     <div id="snap-modal" class="modal">
         <div class="modal-content">
             <h2 style="color: var(--gold);">اقتراحات؟</h2>
@@ -206,12 +251,13 @@
     <script>
         const socket = io(window.location.origin);
         let myId = socket.id;
+        let currentUser = null;
         let isHost = false;
         let currentPlayers = [];
         let myRole = "";
         let soundEnabled = true;
-        let currentLang = 'ar';
         let currentRoomCode = "";
+        let base64Avatar = ""; 
 
         let audioCtx = null;
         function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
@@ -230,13 +276,6 @@
         }
 
         function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
-        function confirmLeave() {
-            if(confirm(currentLang === 'ar' ? "هل أنت متأكد من الخروج؟" : "Are you sure you want to leave?")) {
-                socket.emit("leave_room");
-                location.reload();
-            }
-        }
-
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.innerText = msg;
@@ -244,36 +283,119 @@
             setTimeout(() => { toast.classList.remove('show'); }, 3000);
         }
 
+        // --- Auth Logic ---
+        function switchAuthTab(tab) {
+            playSound('click');
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            if(tab === 'login') {
+                document.getElementById('login-form').classList.remove('hidden');
+                document.getElementById('register-form').classList.add('hidden');
+            } else {
+                document.getElementById('login-form').classList.add('hidden');
+                document.getElementById('register-form').classList.remove('hidden');
+            }
+        }
+
+        function previewAvatar(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    base64Avatar = event.target.result;
+                    const img = document.getElementById('avatarPreview');
+                    img.src = base64Avatar;
+                    img.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUser').value;
+            const password = document.getElementById('regPass').value;
+            if(!username || !password) return showToast("اكتب الاسم والباسورد!");
+
+            playSound('click');
+            const res = await fetch('/api/register', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ username, password, avatar: base64Avatar })
+            });
+            const data = await res.json();
+            if(data.ok) {
+                showToast("تم التسجيل بنجاح! سجل دخولك.");
+                switchAuthTab('login');
+                document.getElementById('loginUser').value = username;
+            } else {
+                showToast(data.error);
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUser').value;
+            const password = document.getElementById('loginPass').value;
+            if(!username || !password) return showToast("اكتب الاسم والباسورد!");
+
+            playSound('click');
+            const res = await fetch('/api/login', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if(data.ok) {
+                currentUser = data.user;
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('home-screen').classList.remove('hidden');
+                document.getElementById('userAvatar').src = currentUser.avatar;
+                document.getElementById('userNameDisplay').innerText = currentUser.username;
+                socket.emit('user_connected', currentUser.username);
+            } else {
+                showToast(data.error);
+            }
+        }
+
+        function logout() { location.reload(); }
+
+        // --- Search Logic ---
+        function searchUsers() {
+            const query = document.getElementById('searchInput').value;
+            socket.emit('search_users', query, (results) => {
+                const div = document.getElementById('searchResults');
+                div.innerHTML = '';
+                results.forEach(u => {
+                    div.innerHTML += `
+                        <div class="search-result-item">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img src="${u.avatar}" class="player-avatar">
+                                <span>${u.username}</span>
+                            </div>
+                            <i class="fa-solid fa-user-plus" style="color: var(--gold);"></i>
+                        </div>`;
+                });
+            });
+        }
+
+        // --- Game Logic ---
         socket.on('connect', () => { myId = socket.id; });
 
         function createRoom() {
-            const name = document.getElementById('nameInput').value;
-            if(!name) return showToast("اكتب اسمك!");
-            socket.emit('create_room', {name}, (res) => {
-                if(res.ok) { 
-                    isHost = true; 
-                    currentRoomCode = res.code; 
-                    showLobby(res.code, res.players); 
-                }
+            if(!currentUser) return;
+            socket.emit('create_room', { username: currentUser.username, avatar: currentUser.avatar }, (res) => {
+                if(res.ok) { isHost = true; currentRoomCode = res.code; showLobby(res.code, res.players); }
             });
         }
 
         function joinRoom() {
-            const name = document.getElementById('nameInput').value;
-            const code = document.getElementById('codeInput').value;
-            if(!name || !code) return showToast("اكتب اسمك والكود!");
-            socket.emit('join_room', {name, code}, (res) => {
-                if(res.ok) { 
-                    isHost = false; 
-                    currentRoomCode = res.code; 
-                    showLobby(res.code, res.players); 
-                } 
+            const code = document.getElementById('roomCodeInput').value;
+            if(!code) return showToast("اكتب كود الغرفة!");
+            socket.emit('join_room', { username: currentUser.username, avatar: currentUser.avatar, code }, (res) => {
+                if(res.ok) { isHost = false; currentRoomCode = res.code; showLobby(res.code, res.players); } 
                 else { showToast(res.error); }
             });
         }
 
         function showLobby(code, players) {
-            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.add('hidden');
             document.getElementById('lobby-screen').classList.remove('hidden');
             document.getElementById('homeBtn').classList.remove('hidden');
             document.getElementById('roomCode').innerText = code;
@@ -297,7 +419,7 @@
             for (const item of players) { if(!map.has(item.id)){ map.set(item.id, true); uniquePlayers.push(item); } }
             
             uniquePlayers.forEach(p => {
-                div.innerHTML += `<div class="player-item"><span>${p.name}</span></div>`;
+                div.innerHTML += `<div class="player-item"><img src="${p.avatar}" class="player-avatar"><span>${p.name}</span></div>`;
             });
             
             if (uniquePlayers.length < 4) {
@@ -337,7 +459,6 @@
             document.getElementById('gamePhase').innerText = data.phase === 'night' ? 'الليل 🌙' : (data.phase === 'day' ? 'النهار ☀️' : 'التصويت 🗳️');
             document.getElementById('gameTimer').innerText = data.timeLeft + ' ثانية';
             document.getElementById('action-area').classList.add('hidden');
-            
             if (data.phase === 'night') playSound('night');
         });
 
@@ -346,13 +467,9 @@
         socket.on('night_result', (data) => { addChatMsg("النظام", data.message); });
 
         socket.on('role_assigned', (data) => {
-            if(data.role === 'mafia') {
-                setTimeout(() => { showActionArea('kill', 'اختر ضحية:'); }, 4000); 
-            } else if(data.role === 'doctor') {
-                setTimeout(() => { showActionArea('save', 'اختر شخصاً لحمايته:'); }, 4000);
-            } else if(data.role === 'detective') {
-                setTimeout(() => { showActionArea('investigate', 'اختر شخصاً للتحقيق:'); }, 4000);
-            }
+            if(data.role === 'mafia') setTimeout(() => { showActionArea('kill', 'اختر ضحية:'); }, 4000); 
+            else if(data.role === 'doctor') setTimeout(() => { showActionArea('save', 'اختر شخصاً لحمايته:'); }, 4000);
+            else if(data.role === 'detective') setTimeout(() => { showActionArea('investigate', 'اختر شخصاً للتحقيق:'); }, 4000);
         });
 
         function showActionArea(action, text) {
@@ -366,9 +483,8 @@
             targets.innerHTML = '';
             
             currentPlayers.forEach(p => {
-                // هنا سمحنا للطبيب يختار نفسه (action === 'save')
                 if(p.isAlive && (p.id !== myId || action === 'save')) {
-                    targets.innerHTML += `<div class="target-item" onclick="handleAction('${action}', '${p.id}')"><span>${p.name}</span><i class="fa-solid fa-crosshairs" style="color:var(--gold);"></i></div>`;
+                    targets.innerHTML += `<div class="target-item" onclick="handleAction('${action}', '${p.id}')"><div style="display:flex;align-items:center;gap:8px;"><img src="${p.avatar}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;"><span>${p.name}</span></div><i class="fa-solid fa-crosshairs" style="color:var(--gold);"></i></div>`;
                 }
             });
         }
@@ -387,7 +503,7 @@
             const input = document.getElementById('chatInput');
             const text = input.value.trim();
             if(text !== '') {
-                socket.emit('chat_message', { roomCode: currentRoomCode, text: text, senderName: document.getElementById('nameInput').value });
+                socket.emit('chat_message', { roomCode: currentRoomCode, text: text, senderName: currentUser.username });
                 input.value = '';
             }
         }
