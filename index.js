@@ -17,19 +17,21 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
-// --- الاتصال بقاعدة البيانات MongoDB ---
 const MONGO_URI = process.env.MONGO_URI;
 if (MONGO_URI) {
     mongoose.connect(MONGO_URI).then(() => console.log("MongoDB Connected!")).catch(err => console.log("DB Error:", err));
 } else {
-    console.log("WARNING: No MONGO_URI provided. Accounts will not be saved.");
+    console.log("WARNING: No MONGO_URI provided.");
 }
 
+// إضافة اسم العرض وتاريخ تغيير اليوزر
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
+    displayName: { type: String, required: true },
     password: { type: String, required: true },
     avatar: { type: String, default: 'https://cdn-icons-png.flaticon.com/512/149/149071.png' },
-    friends: { type: [String], default: [] }
+    friends: { type: [String], default: [] },
+    lastUsernameChange: { type: Date, default: Date.now }
 });
 const User = mongoose.model('User', userSchema);
 
@@ -40,7 +42,7 @@ app.post('/api/register', async (req, res) => {
     try {
         const existingUser = await User.findOne({ username });
         if (existingUser) return res.status(400).json({ error: "اسم المستخدم محجوز!" });
-        const newUser = new User({ username, password, avatar });
+        const newUser = new User({ username, displayName: username, password, avatar });
         await newUser.save();
         res.json({ ok: true, user: newUser });
     } catch (err) { res.status(500).json({ error: "خطأ في السيرفر" }); }
@@ -55,9 +57,37 @@ app.post('/api/login', async (req, res) => {
     } catch (err) { res.status(500).json({ error: "خطأ في السيرفر" }); }
 });
 
-// --- إدارة اللعبة والأصدقاء ---
+app.post('/api/update_profile', async (req, res) => {
+    const { currentUsername, newDisplayName, newUsername, newAvatar } = req.body;
+    try {
+        const user = await User.findOne({ username: currentUsername });
+        if (!user) return res.status(400).json({ error: "المستخدم غير موجود" });
+
+        // تحديث الاسم الظاهر والصورة
+        if (newDisplayName) user.displayName = newDisplayName;
+        if (newAvatar) user.avatar = newAvatar;
+
+        // تحديث اليوزر (كل 30 يوم)
+        if (newUsername && newUsername !== currentUsername) {
+            const daysSinceLastChange = (Date.now() - user.lastUsernameChange) / (1000 * 60 * 60 * 24);
+            if (daysSinceLastChange < 30) {
+                return res.status(400).json({ error: `لا يمكنك تغيير اسم المستخدم إلا بعد ${Math.ceil(30 - daysSinceLastChange)} يوم` });
+            }
+            const existing = await User.findOne({ username: newUsername });
+            if (existing) return res.status(400).json({ error: "اسم المستخدم الجديد محجوز!" });
+            
+            user.username = newUsername;
+            user.lastUsernameChange = Date.now();
+        }
+
+        await user.save();
+        res.json({ ok: true, user });
+    } catch (err) { res.status(500).json({ error: "خطأ في السيرفر" }); }
+});
+
+
 const rooms = new Map();
-const onlineUsers = new Map(); // لتتبع مين متصل
+const onlineUsers = new Map();
 const makeCode = customAlphabet('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 5);
 
 io.on("connection", (socket) => {
@@ -71,11 +101,15 @@ io.on("connection", (socket) => {
         if (!query) return cb([]);
         try {
             const results = await User.find({
-                username: { $regex: query, $options: 'i' },
+                $or: [
+                    { username: { $regex: query, $options: 'i' } },
+                    { displayName: { $regex: query, $options: 'i' } }
+                ],
                 username: { $ne: socket.data.username }
             }).limit(10);
             cb(results.map(u => ({ 
                 username: u.username, 
+                displayName: u.displayName,
                 avatar: u.avatar,
                 online: onlineUsers.has(u.username)
             })));
@@ -87,11 +121,11 @@ io.on("connection", (socket) => {
             const user = await User.findOne({ username: socket.data.username });
             if(!user) return cb([]);
             
-            // جلب بيانات الأصدقاء
             const friendsData = await Promise.all(user.friends.map(async (fName) => {
                 const fUser = await User.findOne({ username: fName });
                 return fUser ? {
                     username: fUser.username,
+                    displayName: fUser.displayName,
                     avatar: fUser.avatar,
                     online: onlineUsers.has(fUser.username)
                 } : null;
@@ -117,26 +151,30 @@ io.on("connection", (socket) => {
         }
     });
 
-    socket.on("create_room", ({ username, avatar }, cb) => {
+    // داخل اللعبة نستخدم displayName عشان يظهر
+    socket.on("create_room", async ({ username, avatar }, cb) => {
+        const user = await User.findOne({ username });
         const code = makeCode();
-        const room = { code, hostId: socket.id, players: [{ id: socket.id, name: username, avatar, role: null, isAlive: true }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map() };
+        const room = { code, hostId: socket.id, players: [{ id: socket.id, username, name: user.displayName, avatar, role: null, isAlive: true }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map() };
         rooms.set(code, room);
         socket.join(code); socket.data.roomCode = code;
         cb({ ok: true, code, state: "lobby", players: room.players, hostId: room.hostId });
     });
 
-    socket.on("join_room", ({ username, avatar, code }, cb) => {
+    socket.on("join_room", async ({ username, avatar, code }, cb) => {
         const room = rooms.get(code.toUpperCase());
         if (!room) return cb({ error: "الغرفة غير موجودة" });
         if (room.state !== "lobby") return cb({ error: "اللعبة بدأت بالفعل" });
         if (room.players.length >= 14) return cb({ error: "الغرفة ممتلئة" });
         
-        room.players.push({ id: socket.id, name: username, avatar, role: null, isAlive: true });
+        const user = await User.findOne({ username });
+        room.players.push({ id: socket.id, username, name: user.displayName, avatar, role: null, isAlive: true });
         socket.join(room.code); socket.data.roomCode = room.code;
         io.to(room.code).emit("room_update", { players: room.players, hostId: room.hostId });
         cb({ ok: true, code: room.code, state: "lobby", players: room.players, hostId: room.hostId });
     });
 
+    // ... (باقي كود اللعبة زي ما هو، هحطه هنا للكمال) ...
     socket.on("start_game", () => {
         const room = rooms.get(socket.data.roomCode);
         if (!room || room.hostId !== socket.id) return;
