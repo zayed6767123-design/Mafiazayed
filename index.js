@@ -49,21 +49,30 @@ io.on("connection", (socket) => {
         if (!room || room.hostId !== socket.id) return;
         if (room.players.length < 4) return socket.emit("error_msg", "تحتاج 4 لاعبين على الأقل للبدء");
 
+        // خلط اللاعبين
         const shuffled = [...room.players].sort(() => Math.random() - 0.5);
-        let mafiaCount = shuffled.length >= 9 ? 2 : 1;
         
-        shuffled.forEach((p, i) => {
-            if (i < mafiaCount) p.role = "mafia";
-            else if (i === mafiaCount) p.role = "doctor";
-            else if (i === mafiaCount + 1) p.role = "detective";
-            else p.role = "citizen";
-        });
+        // تصفير الأدوار
+        shuffled.forEach(p => p.role = 'citizen');
+        
+        // توزيع الأدوار بالإجبار
+        let mafiaCount = shuffled.length >= 9 ? 2 : 1;
+        for(let i = 0; i < mafiaCount; i++) {
+            shuffled[i].role = 'mafia';
+        }
+        
+        if (mafiaCount < shuffled.length) shuffled[mafiaCount].role = 'doctor';
+        if (mafiaCount + 1 < shuffled.length) shuffled[mafiaCount + 1].role = 'detective';
 
         room.state = "night"; room.dayCount = 1;
+        
+        console.log("توزيع الأدوار:", shuffled.map(p => `${p.name}: ${p.role}`));
+
         room.players.forEach(p => {
             let teammates = p.role === "mafia" ? room.players.filter(m => m.role === "mafia" && m.id !== p.id).map(m => m.name) : [];
             io.to(p.id).emit("role_assigned", { role: p.role, teammates });
         });
+        
         io.to(room.code).emit("game_started");
         startPhase(room, "night", 45);
     });
