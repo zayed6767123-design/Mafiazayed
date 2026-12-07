@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { customAlphabet } from "nanoid";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -10,31 +11,77 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const httpServer = createServer(app);
-const io = new Server(httpServer, { cors: { origin: "*" }, pingTimeout: 60000, pingInterval: 25000 });
+const io = new Server(httpServer, { cors: { origin: "*" } });
 
-app.use(express.json());
+app.use(express.json({ limit: '10mb' })); // زيادة الحجم عشان الصور
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/', (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
+// --- قاعدة البيانات البسيطة (JSON) ---
+const DB_FILE = path.join(__dirname, 'db.json');
+let db = { users: {} };
+
+if (fs.existsSync(DB_FILE)) {
+    try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { console.log("DB Error", e); }
+}
+
+function saveDB() {
+    try {
+        fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+    } catch(e) { console.log("Error saving DB", e); }
+}
+
+// API Routes
+app.post('/api/register', (req, res) => {
+    const { username, password, avatar } = req.body;
+    if (!username || !password) return res.status(400).json({ error: "اكتب اسم المستخدم والباسورد" });
+    if (db.users[username]) return res.status(400).json({ error: "اسم المستخدم محجوز!" });
+
+    db.users[username] = { username, password, avatar: avatar || 'https://cdn-icons-png.flaticon.com/512/149/149071.png', friends: [] };
+    saveDB();
+    res.json({ ok: true, user: db.users[username] });
+});
+
+app.post('/api/login', (req, res) => {
+    const { username, password } = req.body;
+    const user = db.users[username];
+    if (!user || user.password !== password) return res.status(400).json({ error: "بيانات الدخول غلط!" });
+    res.json({ ok: true, user });
+});
+
+// --- إدارة اللعبة ---
 const rooms = new Map();
 const makeCode = customAlphabet('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 5);
 
 io.on("connection", (socket) => {
-    socket.on("create_room", ({ name, avatar }, cb) => {
+    socket.on("user_connected", (username) => {
+        socket.data.username = username;
+        // تحديث الحالة
+    });
+
+    socket.on("search_users", (query, cb) => {
+        if (!query) return cb([]);
+        const results = Object.keys(db.users)
+            .filter(u => u.toLowerCase().includes(query.toLowerCase()) && u !== socket.data.username)
+            .map(u => ({ username: u, avatar: db.users[u].avatar }));
+        cb(results);
+    });
+
+    socket.on("create_room", ({ username, avatar }, cb) => {
         const code = makeCode();
-        const room = { code, hostId: socket.id, players: [{ id: socket.id, name, avatar, role: null, isAlive: true }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map() };
+        const room = { code, hostId: socket.id, players: [{ id: socket.id, name: username, avatar, role: null, isAlive: true }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map() };
         rooms.set(code, room);
         socket.join(code); socket.data.roomCode = code;
         cb({ ok: true, code, state: "lobby", players: room.players, hostId: room.hostId });
     });
 
-    socket.on("join_room", ({ name, code, avatar }, cb) => {
+    socket.on("join_room", ({ username, avatar, code }, cb) => {
         const room = rooms.get(code.toUpperCase());
         if (!room) return cb({ error: "الغرفة غير موجودة" });
         if (room.state !== "lobby") return cb({ error: "اللعبة بدأت بالفعل" });
         if (room.players.length >= 14) return cb({ error: "الغرفة ممتلئة (الحد الأقصى 14)" });
         
-        room.players.push({ id: socket.id, name, avatar, role: null, isAlive: true });
+        room.players.push({ id: socket.id, name: username, avatar, role: null, isAlive: true });
         socket.join(room.code); socket.data.roomCode = room.code;
         io.to(room.code).emit("room_update", { players: room.players, hostId: room.hostId });
         cb({ ok: true, code: room.code, state: "lobby", players: room.players, hostId: room.hostId });
@@ -71,7 +118,6 @@ io.on("connection", (socket) => {
         if (!player) return;
 
         if (player.role === "mafia" && action === "kill") room.nightActions.kill = targetId;
-        // شلنا شرط المنع، الطبيب يقدر يحمي نفسه
         if (player.role === "doctor" && action === "save") room.nightActions.save = targetId;
         if (player.role === "detective" && action === "investigate") {
             const target = room.players.find(p => p.id === targetId);
@@ -84,7 +130,7 @@ io.on("connection", (socket) => {
         if (!room || room.state !== "voting") return;
         const player = room.players.find(p => p.id === socket.id && p.isAlive);
         if (!player) return;
-        room.votes.set(socket.id, targetId); 
+        room.votes.set(socket.id, targetId);
         io.to(room.code).emit("vote_update", { votedCount: room.votes.size, totalAlive: room.players.filter(p=>p.isAlive).length });
         if (room.votes.size >= room.players.filter(p=>p.isAlive).length) resolveVoting(room);
     });
