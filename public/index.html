@@ -52,9 +52,10 @@
         .modal-content { background: var(--card); padding: 25px; border-radius: 12px; width: 90%; max-width: 350px; border: 1px solid var(--gold); text-align: center; }
         .close-modal { background: var(--primary); color: white; margin-top: 15px; }
         
-        /* كارت 3D */
-        .reveal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 300; display: flex; align-items: center; justify-content: center; perspective: 1000px; opacity: 0; pointer-events: none; transition: 0.3s; }
+        /* كارت 3D - تم تحسين الانتقال ليكون ناعم جداً */
+        .reveal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 300; display: flex; align-items: center; justify-content: center; perspective: 1500px; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
         .reveal-overlay.active { opacity: 1; pointer-events: auto; }
+        
         .flip-card { width: 320px; height: 480px; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         .flip-card.flipped { transform: rotateY(180deg); }
         
@@ -69,19 +70,19 @@
             color: #fff; 
             padding: 0;
             justify-content: flex-start;
+            background-color: #000;
         }
         
-        /* صورة كارت الطبيب */
-        .role-doctor {
-            background-image: url('/doctor.png');
-            background-size: cover;
-            background-position: center;
-        }
+        /* الصور تاخد مساحة الكارت بالكامل بدون قص الحواف */
+        .role-doctor { background-image: url('/doctor.png'); background-size: 100% 100%; background-position: center; }
+        .role-mafia { background-image: url('/mafia.png'); background-size: 100% 100%; background-position: center; }
+        .role-detective { background-image: url('/detective.png'); background-size: 100% 100%; background-position: center; }
+        .role-citizen { background-image: url('/citizen.png'); background-size: 100% 100%; background-position: center; }
         
         /* مكان النص جوة الصورة */
         .role-content {
             position: absolute;
-            bottom: 10%;
+            bottom: 8%;
             width: 100%;
             padding: 0 30px;
             text-align: center;
@@ -91,7 +92,7 @@
         .reveal-title { font-size: 32px; font-weight: 900; margin-bottom: 10px; color: var(--gold); text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
         .reveal-desc { font-size: 16px; color: #eee; line-height: 1.5; margin-bottom: 20px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
         
-        .flip-btn { background: var(--gold); color: #000; padding: 12px 30px; border-radius: 8px; font-weight: 800; font-size: 16px; border: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); width: auto; }
+        .flip-btn { background: var(--gold); color: #000; padding: 12px 30px; border-radius: 8px; font-weight: 800; font-size: 16px; border: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); width: auto; margin: 0 auto; }
         .btn-preview-next { background: #333; color: #fff; border: 1px solid var(--gold); margin-top: 10px; display: none; }
         .preview-mode .btn-preview-next { display: flex; }
     </style>
@@ -113,8 +114,7 @@
                 <input type="text" id="codeInput" placeholder="كود الغرفة" data-i18n="codePlaceholder" dir="auto">
                 <button class="btn-red" onclick="joinRoom()" data-i18n="joinRoomBtn">انضمام</button>
                 
-                <!-- زرار المعاينة الجديد -->
-                <button class="btn-gray" onclick="startPreview()" data-i18n="previewBtn" style="margin-top: 15px;"><i class="fa-solid fa-eye"></i> وضع المعاينة (لرؤية الكروت)</button>
+                <button class="btn-gray" onclick="startPreview()" data-i18n="previewBtn" style="margin-top: 15px;"><i class="fa-solid fa-eye"></i> وضع المعاينة</button>
             </div>
         </div>
 
@@ -133,7 +133,7 @@
     <div id="snap-modal" class="modal">
         <div class="modal-content">
             <h2 style="color: var(--gold); margin-top: 0;" data-i18n="snapTitle">اقتراحات؟</h2>
-            <p style="color: #ccc; font-size: 15px; margin-bottom: 20px;" data-i18n="snapDesc">إذا عندك أي اقتراحات أو ملاحظات، تقدر تتواصل معي على السناب شات.</p>
+            <p style="color: #ccc; font-size: 15px; margin-bottom: 20px;" data-i18n="snapDesc">إذا عندك أي اقتراحات، تقدر تتواصل معي على السناب شات.</p>
             <a href="https://www.snapchat.com/add/t67i9l" target="_blank" style="display: inline-block; font-size: 26px; color: var(--gold); font-weight: bold; text-decoration: none; border-bottom: 2px dashed var(--gold); padding-bottom: 5px; margin-bottom: 20px;" dir="ltr">t67i9l</a>
             <button class="close-modal" onclick="toggleModal('snap-modal')" data-i18n="closeBtn">إغلاق</button>
         </div>
@@ -154,7 +154,6 @@
                     <div id="reveal-title" class="reveal-title">طبيب</div>
                     <div id="reveal-desc" class="reveal-desc">أنت المنقذ...</div>
                     <button class="flip-btn" onclick="closeRoleReveal()" data-i18n="understandBtn" id="mainCloseBtn">فهمت، ابدأ اللعبة</button>
-                    <!-- زرار التنقل في وضع المعاينة -->
                     <button class="flip-btn btn-preview-next" onclick="nextPreviewRole()"><i class="fa-solid fa-forward"></i> الدور التالي</button>
                 </div>
             </div>
@@ -186,7 +185,7 @@
                 roomCodeLabel: "كود الغرفة", startGameBtn: "ابدأ اللعبة", leaveRoomBtn: "خروج", revealTitle: "تم توزيع الأدوار",
                 revealDesc: "اضغط لقلب البطاقة واكتشاف دورك", flipBtn: "اكشف دوري", understandBtn: "فهمت، ابدأ اللعبة",
                 settingsTitle: "الإعدادات", soundLabel: "المؤثرات الصوتية:", languageLabel: "اللغة:", closeBtn: "إغلاق",
-                snapTitle: "اقتراحات؟", snapDesc: "إذا عندك أي اقتراحات أو ملاحظات، تقدر تتواصل معي على السناب شات.",
+                snapTitle: "اقتراحات؟", snapDesc: "إذا عندك أي اقتراحات، تقدر تتواصل معي على السناب شات.",
                 needPlayers: "تحتاج لاعبين آخرين للبدء.", ready: "العدد مكتمل! جاهزين.",
                 previewBtn: "وضع المعاينة (لرؤية الكروت)",
                 roles: {
@@ -201,13 +200,13 @@
                 roomCodeLabel: "Room Code", startGameBtn: "Start Game", leaveRoomBtn: "Leave", revealTitle: "Roles Assigned",
                 revealDesc: "Click to flip the card and reveal your role", flipBtn: "Reveal My Role", understandBtn: "Got it, Start",
                 settingsTitle: "Settings", soundLabel: "Sound Effects:", languageLabel: "Language:", closeBtn: "Close",
-                snapTitle: "Suggestions?", snapDesc: "If you have any suggestions or feedback, feel free to contact me on Snapchat.",
+                snapTitle: "Suggestions?", snapDesc: "If you have any suggestions, contact me on Snapchat.",
                 needPlayers: "Need more players to start.", ready: "Room is full! Ready.",
                 previewBtn: "Preview Mode (See Cards)",
                 roles: {
                     mafia: { name: "Mafia", desc: "You are the killer. Choose your victim at night." },
                     citizen: { name: "Citizen", desc: "You are innocent. Watch and vote." },
-                    doctor: { name: "Doctor", desc: "You are the savior. Protect someone at night. You can save yourself!" },
+                    doctor: { name: "Doctor", desc: "You are the savior. Protect someone at night." },
                     detective: { name: "Detective", desc: "Investigate one player every night." }
                 }
             }
@@ -217,7 +216,6 @@
         let soundEnabled = true;
         let audioCtx = null;
         
-        // متغيرات وضع المعاينة
         let isPreviewMode = false;
         let previewRolesList = ['doctor', 'mafia', 'citizen', 'detective'];
         let currentPreviewIndex = 0;
@@ -238,32 +236,31 @@
             currentLang = lang; localStorage.setItem('mafia_lang', lang); document.body.className = `lang-${lang}`; document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
             document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.getAttribute('data-i18n'); if(translations[lang][key]) { if (el.tagName === 'INPUT') el.placeholder = translations[lang][key]; else el.innerText = translations[lang][key]; } });
             updatePlayers(currentPlayers);
+            if(myRole && document.getElementById('reveal-title').innerText) { const r = translations[lang].roles[myRole]; if (r) { document.getElementById('reveal-title').innerText = r.name; document.getElementById('reveal-desc').innerText = r.desc; } }
         }
         window.onload = () => { changeLanguage(currentLang); document.getElementById('langSelect').value = currentLang; const savedName = localStorage.getItem('mafia_player_name'); if (savedName) document.getElementById('nameInput').value = savedName; };
         function toggleModal(id) { document.getElementById(id).classList.toggle('active'); playSound('click'); }
 
-        // --- دوال وضع المعاينة ---
         function startPreview() {
             playSound('click');
             isPreviewMode = true;
             currentPreviewIndex = 0;
-            
-            // إظهار شاشة الكارت
             document.getElementById('role-reveal').classList.add('active');
-            document.querySelector('.reveal-overlay').classList.add('preview-mode'); // كلاس بنتحكم بيه في الأزرار
-            
+            document.querySelector('.reveal-overlay').classList.add('preview-mode');
             showRoleCard(previewRolesList[currentPreviewIndex]);
             document.getElementById('flipCard').classList.remove('flipped');
         }
 
+        // تم تحسين الانتقال هنا عشان يكون سلس
         function nextPreviewRole() {
             playSound('click');
             document.getElementById('flipCard').classList.remove('flipped');
             
+            // بنستنى الكارت يقلب ويرجع (0.8 ثانية) وبعدين نغير الصورة
             setTimeout(() => {
                 currentPreviewIndex = (currentPreviewIndex + 1) % previewRolesList.length;
                 showRoleCard(previewRolesList[currentPreviewIndex]);
-            }, 400); // بنستنى الكارت يتقفل الأول
+            }, 400); // نص الوقت عشان يتغير وهو مقفول
         }
 
         function showRoleCard(roleKey) {
@@ -271,13 +268,10 @@
             document.getElementById('reveal-title').innerText = roleData.name;
             document.getElementById('reveal-desc').innerText = roleData.desc;
             
-            // بنغير الخلفية لو طبيب
             const cardBack = document.getElementById('card-back-bg');
-            if (roleKey === 'doctor') {
-                cardBack.classList.add('role-doctor');
-            } else {
-                cardBack.classList.remove('role-doctor');
-            }
+            // مسح أي كلاس قديم وضيف الجديد
+            cardBack.className = 'card-back'; 
+            cardBack.classList.add(`role-${roleKey}`);
         }
 
         function flipCard() { playSound('click'); document.getElementById('flipCard').classList.add('flipped'); }
@@ -291,7 +285,6 @@
             }
         }
 
-        // --- باقي كود السوكيت واللعبة ---
         const socket = io(window.location.origin);
         let isHost = false; let myId = socket.id; let currentPlayers = []; let myRole = "";
         socket.on('connect', () => { myId = socket.id; });
