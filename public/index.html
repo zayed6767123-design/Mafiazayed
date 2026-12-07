@@ -43,7 +43,6 @@
         /* اللوبي */
         .player-item { background: #222; padding: 10px; margin-bottom: 5px; border-radius: 6px; border-right: 4px solid var(--gold); display: flex; align-items: center; gap: 10px; }
         body.lang-en .player-item { border-right: none; border-left: 4px solid var(--gold); }
-        .player-avatar { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); }
 
         /* شاشة اللعب - الشريط العلوي */
         .game-header { position: fixed; top: 55px; width: 100%; max-width: 380px; background: rgba(23,23,23,0.9); border: 1px solid #333; padding: 15px; border-radius: 12px; text-align: center; z-index: 90; backdrop-filter: blur(5px); }
@@ -87,8 +86,6 @@
         .reveal-title { font-size: 32px; font-weight: 900; margin-bottom: 10px; color: var(--gold); text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
         .reveal-desc { font-size: 16px; color: #eee; line-height: 1.5; margin-bottom: 20px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
         .flip-btn { background: var(--gold); color: #000; padding: 12px 30px; border-radius: 8px; font-weight: 800; font-size: 16px; border: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); width: auto; margin: 0 auto; }
-        .btn-preview-next { background: #333; color: #fff; border: 1px solid var(--gold); margin-top: 10px; display: none; }
-        .preview-mode .btn-preview-next { display: flex; }
 
         /* المودالات */
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 400; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; }
@@ -102,7 +99,7 @@
         .dead-title { font-size: 60px; color: #ff0000; font-weight: 900; text-shadow: 0 0 20px red; margin-bottom: 20px; }
         .dead-sub { font-size: 20px; color: #fff; font-weight: bold; }
 
-        /* زرار السناب الصح (دايري أصفر) */
+        /* زرار السناب */
         .snap-btn { position: fixed; bottom: 150px; right: 20px; background: #FFFC00; color: #000; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; border: none; z-index: 160; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
     </style>
 </head>
@@ -125,7 +122,7 @@
         <!-- شاشة الدخول -->
         <div id="login-screen" style="width: 100%;">
             <div class="card">
-                <button class="btn-gray" onclick="startPreview()" style="margin-bottom: 15px;"><i class="fa-solid fa-eye"></i> وضع المعاينة (لرؤية الكروت)</button>
+                <!-- تم إزالة زرار وضع المعاينة -->
                 <input type="text" id="nameInput" placeholder="اسمك" dir="auto">
                 <button class="btn-gold" onclick="createRoom()">إنشاء غرفة</button>
                 <input type="text" id="codeInput" placeholder="كود الغرفة" dir="auto">
@@ -188,7 +185,6 @@
                     <div id="reveal-title" class="reveal-title">طبيب</div>
                     <div id="reveal-desc" class="reveal-desc">أنت المنقذ...</div>
                     <button class="flip-btn" onclick="closeRoleReveal()">فهمت، ابدأ اللعبة</button>
-                    <button class="flip-btn btn-preview-next" onclick="nextPreviewRole()"><i class="fa-solid fa-forward"></i> الدور التالي</button>
                 </div>
             </div>
         </div>
@@ -209,7 +205,7 @@
         </div>
     </div>
 
-    <!-- زر السناب (الصح) -->
+    <!-- زر السناب -->
     <button class="snap-btn" onclick="toggleModal('snap-modal')"><i class="fa-brands fa-snapchat"></i></button>
 
     <div id="snap-modal" class="modal">
@@ -230,10 +226,7 @@
         let myRole = "";
         let soundEnabled = true;
         let currentLang = 'ar';
-        let isPreviewMode = false;
-        let previewRolesList = ['doctor', 'mafia', 'citizen', 'detective'];
-        let currentPreviewIndex = 0;
-        let currentRoomCode = ""; // المتغير اللي كان ناقص
+        let currentRoomCode = "";
 
         // --- إعدادات الصوت ---
         let audioCtx = null;
@@ -270,7 +263,7 @@
             socket.emit('create_room', {name}, (res) => {
                 if(res.ok) { 
                     isHost = true; 
-                    currentRoomCode = res.code; // حفظ الكود
+                    currentRoomCode = res.code; 
                     showLobby(res.code, res.players); 
                 }
             });
@@ -283,7 +276,7 @@
             socket.emit('join_room', {name, code}, (res) => {
                 if(res.ok) { 
                     isHost = false; 
-                    currentRoomCode = res.code; // حفظ الكود
+                    currentRoomCode = res.code; 
                     showLobby(res.code, res.players); 
                 } 
                 else { alert(res.error); }
@@ -331,7 +324,7 @@
 
         socket.on('game_started', () => {
             document.getElementById('lobby-screen').classList.add('hidden');
-            document.getElementById('main-container').classList.add('hidden'); // شيل اللوجو
+            document.getElementById('main-container').classList.add('hidden'); 
             document.getElementById('game-screen').classList.remove('hidden');
             document.getElementById('chat-container').classList.remove('hidden');
         });
@@ -350,7 +343,6 @@
             showRoleCard(myRole);
             document.getElementById('flipCard').classList.remove('flipped');
             document.getElementById('role-reveal').classList.add('active');
-            document.querySelector('.btn-preview-next').style.display = 'none'; 
         }
 
         socket.on('phase_change', (data) => {
@@ -447,25 +439,6 @@
         function closeRoleReveal() { 
             playSound('click'); 
             document.getElementById('role-reveal').classList.remove('active'); 
-            if(isPreviewMode) { document.querySelector('.reveal-overlay').classList.remove('preview-mode'); isPreviewMode = false; }
-        }
-
-        function startPreview() {
-            playSound('click');
-            isPreviewMode = true;
-            currentPreviewIndex = 0;
-            document.getElementById('role-reveal').classList.add('active');
-            document.querySelector('.reveal-overlay').classList.add('preview-mode');
-            showRoleCard(previewRolesList[currentPreviewIndex]);
-            document.getElementById('flipCard').classList.remove('flipped');
-        }
-        function nextPreviewRole() {
-            playSound('click');
-            document.getElementById('flipCard').classList.remove('flipped');
-            setTimeout(() => {
-                currentPreviewIndex = (currentPreviewIndex + 1) % previewRolesList.length;
-                showRoleCard(previewRolesList[currentPreviewIndex]);
-            }, 400);
         }
     </script>
 </body>
