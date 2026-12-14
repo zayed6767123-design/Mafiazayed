@@ -4,6 +4,7 @@ import { Server } from "socket.io";
 import { customAlphabet } from "nanoid";
 import path from "path";
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -43,18 +44,29 @@ app.post('/api/register', async (req, res) => {
         const existingUser = await User.findOne({ username });
         if (existingUser) return res.status(400).json({ error: "اسم المستخدم محجوز!" });
         
-        const newUser = new User({ username, displayName: username, password, avatar });
+        // تشفير الباسورد
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+        
+        const newUser = new User({ username, displayName: username, password: hashedPassword, avatar });
         await newUser.save();
-        res.json({ ok: true, user: newUser });
+        
+        // بنبعت للمستخدم بيانات من غير الباسورد
+        res.json({ ok: true, user: { username, displayName: username, avatar, friends: [] } });
     } catch (err) { res.status(500).json({ error: "خطأ في السيرفر" }); }
 });
 
 app.post('/api/login', async (req, res) => {
     try {
         const { username, password } = req.body;
-        const user = await User.findOne({ username, password });
+        const user = await User.findOne({ username });
         if (!user) return res.status(400).json({ error: "بيانات الدخول غلط!" });
-        res.json({ ok: true, user });
+        
+        // مقارنة الباسورد المشفر
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) return res.status(400).json({ error: "بيانات الدخول غلط!" });
+        
+        res.json({ ok: true, user: { username: user.username, displayName: user.displayName, avatar: user.avatar, friends: user.friends } });
     } catch (err) { res.status(500).json({ error: "خطأ في السيرفر" }); }
 });
 
@@ -78,7 +90,7 @@ app.post('/api/update_profile', async (req, res) => {
             user.lastUsernameChange = Date.now();
         }
         await user.save();
-        res.json({ ok: true, user });
+        res.json({ ok: true, user: { username: user.username, displayName: user.displayName, avatar: user.avatar, friends: user.friends } });
     } catch (err) { res.status(500).json({ error: "خطأ في السيرفر" }); }
 });
 
@@ -125,7 +137,6 @@ io.on("connection", (socket) => {
         } catch(err) { cb({ error: "حدث خطأ" }); }
     });
 
-    // إضافة خيار إزالة صديق
     socket.on("remove_friend", async (targetUsername, cb) => {
         try {
             await User.updateOne({ username: socket.data.username }, { $pull: { friends: targetUsername } });
@@ -164,7 +175,6 @@ io.on("connection", (socket) => {
         } catch (e) { cb({ error: "Error joining room" }); }
     });
 
-    // (باقي أكواد اللعب زي ما هي...)
     socket.on("start_game", () => {
         const room = rooms.get(socket.data.roomCode);
         if (!room || room.hostId !== socket.id) return;
@@ -210,7 +220,9 @@ io.on("connection", (socket) => {
     });
 
     socket.on("chat_message", ({ roomCode, text, senderName }) => {
-        io.to(roomCode).emit("chat_message", { text, senderName, senderId: socket.id });
+        // تنظيف الرسائل من أي أكواد خبيثة (XSS)
+        const cleanText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        io.to(roomCode).emit("chat_message", { text: cleanText, senderName, senderId: socket.id });
     });
 
     socket.on("leave_room", () => {
@@ -287,8 +299,16 @@ function resolveVoting(room) {
 function checkWin(room) {
     const aliveMafia = room.players.filter(p => p.isAlive && p.role === "mafia").length;
     const aliveCitizens = room.players.filter(p => p.isAlive && p.role !== "mafia").length;
-    if (aliveMafia === 0) { io.to(room.code).emit("game_over", { winner: "citizens", message: "المواطنين فازوا! المافيا اتمسحت." }); return true; }
-    if (aliveMafia >= aliveCitizens) { io.to(room.code).emit("game_over", { winner: "mafia", message: "المافيا فازت! سيطروا على المدينة." }); return true; }
+    if (aliveMafia === 0) { 
+        clearInterval(room.timer); // تنظيف التايمر
+        io.to(room.code).emit("game_over", { winner: "citizens", message: "المواطنين فازوا! المافيا اتمسحت." }); 
+        return true; 
+    }
+    if (aliveMafia >= aliveCitizens) { 
+        clearInterval(room.timer); // تنظيف التايمر
+        io.to(room.code).emit("game_over", { winner: "mafia", message: "المافيا فازت! سيطروا على المدينة." }); 
+        return true; 
+    }
     return false;
 }
 
