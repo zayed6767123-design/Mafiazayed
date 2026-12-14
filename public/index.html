@@ -10,6 +10,7 @@
     <script src="/socket.io/socket.io.js"></script>
     
     <style>
+        /* نفس الستايل اللي إحنا متفقين عليه */
         :root { 
             --bg: #000; --card: #171717; --primary: #90002F; --gold: #FFC928; --text: #FFF; --text2: #A6A6A6; 
             --font-family: 'Almarai', sans-serif;
@@ -22,14 +23,12 @@
         .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; z-index: 2; margin-top: 80px; margin-bottom: 60px;}
         .top-logo { width: 130px; height: auto; margin-bottom: 20px; mix-blend-mode: screen; }
         
-        /* الشريط العلوي */
         .top-bar { position: fixed; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; z-index: 100; border-bottom: 1px solid var(--gold); backdrop-filter: blur(10px); }
         .top-bar-left, .top-bar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: 65%; }
         
         .icon-btn { background: transparent; border: none; color: var(--gold); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; transition: 0.3s; }
         .icon-btn:active { background: rgba(255,201,40,0.2); transform: scale(0.9); }
         
-        /* معلومات الحساب في الشريط العلوي */
         .top-user-info { display: none; align-items: center; gap: 8px; background: #222; padding: 5px 10px; border-radius: 20px; border: 1px solid var(--gold); cursor: pointer; }
         .top-user-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); }
         .top-user-name { color: var(--gold); font-weight: bold; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80px; }
@@ -42,19 +41,16 @@
         .btn-gray { background: #333; color: #fff; }
         .hidden { display: none !important; }
         
-        /* التبويبات */
         .tabs { display: flex; flex-direction: row; margin-bottom: 15px; border-bottom: 1px solid #333; width: 100%; }
         .tab { flex: 1; text-align: center; padding: 12px; color: var(--text2); cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; }
         .tab.active { color: var(--gold); border-bottom: 3px solid var(--gold); }
 
-        /* اللاعبين */
         .player-item { background: #222; padding: 10px; margin-bottom: 5px; border-radius: 8px; display: flex; align-items: center; gap: 10px; border-left: 3px solid var(--gold); }
         .player-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
         .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .status-dot.online { background-color: #4CAF50; box-shadow: 0 0 5px #4CAF50; }
         .status-dot.offline { background-color: #f44336; }
 
-        /* واجهة اللعب */
         .game-header { position: fixed; top: 65px; width: 90%; max-width: 360px; background: rgba(23,23,23,0.95); border: 1px solid var(--gold); padding: 15px; border-radius: 12px; text-align: center; z-index: 90; backdrop-filter: blur(5px); box-shadow: 0 5px 15px rgba(0,0,0,0.8); }
         .game-phase-title { font-size: 24px; color: var(--gold); font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
         .game-timer { font-size: 18px; color: #fff; margin-top: 5px; font-weight: bold; }
@@ -64,7 +60,6 @@
         .target-item { background: #222; padding: 15px; margin-bottom: 8px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-left: 4px solid var(--gold); font-weight: bold; }
         .target-item:active { background: #333; }
 
-        /* الشات */
         .chat-container { position: fixed; bottom: 0; left: 0; width: 100%; background: #111; border-top: 1px solid var(--gold); z-index: 150; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
         .chat-messages { height: 150px; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
         .chat-message { background: #222; padding: 8px 12px; border-radius: 8px; font-size: 14px; max-width: 85%; align-self: flex-start; border-left: 3px solid var(--gold); }
@@ -74,7 +69,6 @@
         .chat-input-group input { margin: 0; padding: 12px; border-radius: 25px; font-size: 15px; flex: 1; background: #222; border: 1px solid #444; }
         .chat-input-group button { margin: 0; width: 50px; height: 50px; border-radius: 50%; background: var(--gold); color: #000; padding: 0; }
 
-        /* كارت 3D */
         .reveal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 300; display: flex; align-items: center; justify-content: center; perspective: 1500px; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
         .reveal-overlay.active { opacity: 1; pointer-events: auto; }
         .flip-card { width: 320px; height: 480px; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
@@ -95,25 +89,21 @@
         .reveal-desc { font-size: 16px; color: #eee; line-height: 1.5; margin-bottom: 20px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
         .flip-btn { background: var(--gold); color: #000; padding: 12px 30px; border-radius: 8px; font-weight: 800; font-size: 16px; border: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); width: auto; margin: 0 auto; }
 
-        /* المودالات */
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 400; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; }
         .modal.active { opacity: 1; pointer-events: auto; }
         .modal-content { background: var(--card); padding: 25px; border-radius: 12px; width: 90%; max-width: 350px; border: 1px solid var(--gold); text-align: center; box-shadow: 0 0 30px rgba(255,201,40,0.2); max-height: 80vh; overflow-y: auto; }
         .close-modal { background: var(--primary); color: white; margin-top: 15px; }
 
-        /* شاشة الموت */
         .dead-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(100,0,0,0.6); z-index: 250; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: 0.5s; backdrop-filter: blur(3px); }
         .dead-overlay.active { opacity: 1; pointer-events: auto; }
         .dead-title { font-size: 80px; color: #ff0000; font-weight: 900; text-shadow: 0 0 30px red; margin-bottom: 20px; }
         .dead-sub { font-size: 24px; color: #fff; font-weight: bold; background: #000; padding: 10px 20px; border-radius: 20px; border: 1px solid red; }
 
-        /* رفع الصورة */
         .avatar-upload-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; cursor: pointer; }
         .avatar-preview { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); margin-bottom: 10px; display: block; background: #222; }
         .avatar-label { background: #333; color: var(--gold); padding: 10px 20px; border-radius: 25px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; border: 1px solid var(--gold); }
         .search-result-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #222; margin-bottom: 8px; border-radius: 8px; border-left: 2px solid var(--gold); }
 
-        /* الشات الخاص */
         .dm-container { position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: #111; z-index: 500; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s ease; }
         .dm-container.active { transform: translateX(0); }
         .dm-header { background: var(--card); padding: 15px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid var(--gold); }
@@ -124,7 +114,6 @@
         .toast.show { bottom: 160px; }
         .toast.error { border-color: #f44336; color: #f44336; }
 
-        /* حقل الباسورد مع العين */
         .password-container { position: relative; width: 100%; margin-bottom: 15px; }
         .password-container input { margin-bottom: 0; padding-right: 40px; }
         .toggle-password { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--gold); font-size: 18px; cursor: pointer; }
@@ -134,9 +123,7 @@
 
     <div id="toast" class="toast">تنبيه</div>
 
-    <!-- الشريط العلوي -->
     <div class="top-bar" id="topBar">
-        <!-- يسار: الأيقونات -->
         <div class="top-bar-left">
             <button class="icon-btn" onclick="toggleModal('snap-modal')"><i class="fa-brands fa-snapchat"></i></button>
             <button class="icon-btn" onclick="toggleMute()" id="muteBtn"><i class="fa-solid fa-volume-high"></i></button>
@@ -146,7 +133,6 @@
             <button class="icon-btn" onclick="toggleModal('search-modal')"><i class="fa-solid fa-magnifying-glass"></i></button>
             <button class="icon-btn hidden" id="homeBtn" onclick="goHome()"><i class="fa-solid fa-house"></i></button>
         </div>
-        <!-- يمين: حساب المستخدم (يظهر فقط في الشاشة الرئيسية) -->
         <div class="top-user-info" id="topProfile" onclick="toggleModal('settings-modal')">
             <span class="top-user-name" id="topUserName">اسمك</span>
             <img id="topUserAvatar" class="top-user-avatar" src="">
@@ -156,7 +142,6 @@
     <div class="container" id="main-container">
         <img src="/logo.png" class="top-logo" id="main-logo">
         
-        <!-- شاشة الدخول -->
         <div id="auth-screen" style="width: 100%;">
             <div class="card">
                 <div class="tabs">
@@ -190,9 +175,7 @@
             </div>
         </div>
 
-        <!-- الشاشة الرئيسية -->
         <div id="home-screen" class="hidden" style="width: 100%;">
-            <!-- بطاقة اللعب -->
             <div class="card" style="margin-top: 10px;">
                 <input type="text" id="roomCodeInput" placeholder="كود الغرفة" dir="auto">
                 <button class="btn-red" onclick="joinRoom()">انضمام</button>
@@ -200,7 +183,6 @@
             </div>
         </div>
 
-        <!-- شاشة اللوبي -->
         <div id="lobby-screen" class="hidden" style="width: 100%;">
             <div class="card">
                 <div style="font-size: 20px; color: var(--text2); margin-bottom: 15px; text-align: center;">كود الغرفة: <span id="roomCode" style="color: var(--gold); font-weight: 800; font-size: 32px; display: block;"></span></div>
@@ -211,7 +193,6 @@
         </div>
     </div>
 
-    <!-- واجهة اللعب -->
     <div id="game-screen" class="hidden" style="width: 100%;">
         <div class="game-header">
             <div class="game-phase-title" id="gamePhase">الليل</div>
@@ -227,13 +208,11 @@
         </div>
     </div>
 
-    <!-- شاشة الموت -->
     <div class="dead-overlay" id="dead-overlay">
         <div class="dead-title">☠️</div>
         <div class="dead-sub">أنت ميت! تفرج على الباقي</div>
     </div>
 
-    <!-- الشات العام -->
     <div id="chat-container" class="chat-container hidden">
         <div id="chat-messages" class="chat-messages"></div>
         <div class="chat-input-group">
@@ -242,7 +221,6 @@
         </div>
     </div>
 
-    <!-- الشات الخاص -->
     <div id="dm-container" class="dm-container">
         <div class="dm-header">
             <button class="icon-btn" onclick="toggleDM()" style="color: #fff;"><i class="fa-solid fa-arrow-right"></i></button>
@@ -256,7 +234,6 @@
         </div>
     </div>
 
-    <!-- كارت 3D -->
     <div id="role-reveal" class="reveal-overlay">
         <div class="flip-card" id="flipCard">
             <div class="card-front">
@@ -275,7 +252,6 @@
         </div>
     </div>
 
-    <!-- قوانين اللعبة -->
     <div id="rules-modal" class="modal">
         <div class="modal-content">
             <h2 style="color:var(--gold); margin-top:0;">قوانين اللعبة</h2>
@@ -289,7 +265,6 @@
         </div>
     </div>
 
-    <!-- إعدادات الحساب -->
     <div id="settings-modal" class="modal">
         <div class="modal-content">
             <h2 style="color:var(--gold); margin-top:0;">إعدادات الحساب</h2>
@@ -309,13 +284,11 @@
             <p style="color:#f44336; font-size:12px; margin-top:-10px;">لا يمكن تغيير اليوزر إلا كل 30 يوم</p>
             <button class="btn-red" onclick="saveUsername()" style="padding: 10px; font-size: 14px; margin-bottom: 20px;">حفظ اليوزر</button>
 
-            <!-- زرار تسجيل الخروج هنا -->
             <button class="btn-gray" onclick="logout()" style="margin-bottom: 0;">تسجيل خروج</button>
             <button class="close-modal" onclick="toggleModal('settings-modal')">إغلاق</button>
         </div>
     </div>
 
-    <!-- نافذة الأصدقاء -->
     <div id="friends-modal" class="modal">
         <div class="modal-content">
             <h2 style="color:var(--gold); margin-top:0;">قائمة الأصدقاء</h2>
@@ -324,7 +297,6 @@
         </div>
     </div>
 
-    <!-- نافذة البحث -->
     <div id="search-modal" class="modal">
         <div class="modal-content">
             <h2 style="color:var(--gold); margin-top:0;">البحث عن أصدقاء</h2>
@@ -334,7 +306,6 @@
         </div>
     </div>
 
-    <!-- نافذة السناب -->
     <div id="snap-modal" class="modal">
         <div class="modal-content">
             <h2 style="color: var(--gold);">اقتراحات؟</h2>
@@ -344,7 +315,6 @@
         </div>
     </div>
 
-    <!-- تأكيد الخروج -->
     <div id="leave-modal" class="modal">
         <div class="modal-content">
             <h2 style="color: var(--gold);">هل تريد الخروج والعودة للرئيسية؟</h2>
@@ -403,7 +373,6 @@
 
         function showToast(msg) { const toast = document.getElementById('toast'); toast.innerText = msg; toast.classList.add('show'); setTimeout(() => { toast.classList.remove('show'); }, 3000); }
 
-        // --- إدارة الأزرار العلوية ---
         function updateTopBar(screen) {
             const homeBtn = document.getElementById('homeBtn');
             const topProfile = document.getElementById('topProfile');
@@ -424,7 +393,6 @@
         function goHome() { if(currentRoomCode) toggleModal('leave-modal'); else location.reload(); }
         function confirmHome() { socket.emit("leave_room"); location.reload(); }
 
-        // --- Auth Logic ---
         function switchAuthTab(tab) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.getElementById(`tab-${tab}`).classList.add('active');
@@ -475,7 +443,6 @@
 
         function logout() { location.reload(); }
 
-        // --- Settings Logic ---
         function previewSettingsAvatar(e) {
             const file = e.target.files[0];
             if(file) { 
@@ -515,7 +482,6 @@
             }
         }
 
-        // --- Friends & Search ---
         function loadFriends() {
             socket.emit('get_my_friends', (friends) => {
                 const list = document.getElementById('friends-list');
@@ -524,21 +490,24 @@
                 
                 friends.forEach(f => {
                     const statusClass = f.online ? 'online' : 'offline';
-                    list.innerHTML += `
-                        <div class="search-result-item">
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <img src="${f.avatar}" class="player-avatar" style="width:35px; height:35px;">
-                                <div>
-                                    <div style="font-weight:bold;">${f.displayName}</div>
-                                    <div style="font-size:12px; color:#888;">@${f.username}</div>
-                                </div>
+                    // استخدام innerText لتجنب XSS في أسماء الأصدقاء
+                    const div = document.createElement('div');
+                    div.className = 'search-result-item';
+                    div.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${f.avatar}" class="player-avatar" style="width:35px; height:35px;">
+                            <div>
+                                <div class="f-name" style="font-weight:bold;"></div>
+                                <div style="font-size:12px; color:#888;">@${f.username}</div>
                             </div>
-                            <div style="display:flex; gap:5px; align-items:center;">
-                                <span class="status-dot ${statusClass}"></span>
-                                ${f.online ? `<button class="btn-gold" style="width:auto; padding:5px; border-radius:4px;" onclick="openDM('${f.username}', '${f.avatar}', '${f.displayName}')"><i class="fa-solid fa-comment"></i></button>` : ''}
-                                <button class="btn-red" style="width:auto; padding:5px; border-radius:4px;" onclick="removeFriend('${f.username}')"><i class="fa-solid fa-user-minus"></i></button>
-                            </div>
+                        </div>
+                        <div style="display:flex; gap:5px; align-items:center;">
+                            <span class="status-dot ${statusClass}"></span>
+                            ${f.online ? `<button class="btn-gold" style="width:auto; padding:5px; border-radius:4px;" onclick="openDM('${f.username}', '${f.avatar}', '${f.displayName}')"><i class="fa-solid fa-comment"></i></button>` : ''}
+                            <button class="btn-red" style="width:auto; padding:5px; border-radius:4px;" onclick="removeFriend('${f.username}')"><i class="fa-solid fa-user-minus"></i></button>
                         </div>`;
+                    div.querySelector('.f-name').innerText = f.displayName; // حقن آمن
+                    list.appendChild(div);
                 });
             });
         }
@@ -549,17 +518,19 @@
                 const div = document.getElementById('searchResults');
                 div.innerHTML = '';
                 results.forEach(u => {
-                    div.innerHTML += `
-                        <div class="search-result-item">
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <img src="${u.avatar}" class="player-avatar" style="width:35px; height:35px;">
-                                <div>
-                                    <div style="font-weight:bold;">${u.displayName}</div>
-                                    <div style="font-size:12px; color:#888;">@${u.username}</div>
-                                </div>
+                    const el = document.createElement('div');
+                    el.className = 'search-result-item';
+                    el.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${u.avatar}" class="player-avatar" style="width:35px; height:35px;">
+                            <div>
+                                <div class="u-name" style="font-weight:bold;"></div>
+                                <div style="font-size:12px; color:#888;">@${u.username}</div>
                             </div>
-                            <button class="btn-gold" style="width:auto; padding:5px 10px;" onclick="addFriend('${u.username}')"><i class="fa-solid fa-user-plus"></i> إضافة</button>
-                        </div>`;
+                        </div>
+                        <button class="btn-gold" style="width:auto; padding:5px 10px;" onclick="addFriend('${u.username}')"><i class="fa-solid fa-user-plus"></i> إضافة</button>`;
+                    el.querySelector('.u-name').innerText = u.displayName; // حقن آمن
+                    div.appendChild(el);
                 });
             });
         }
@@ -579,7 +550,6 @@
             }
         }
 
-        // --- DM Logic ---
         function openDM(username, avatar, displayName) {
             currentChatTarget = username;
             document.getElementById('dmName').innerText = displayName;
@@ -601,7 +571,9 @@
         socket.on('private_message', (data) => {
             if (document.getElementById('dm-container').classList.contains('active') && currentChatTarget === data.from) {
                 const msgEl = document.createElement('div'); msgEl.className = 'chat-message';
-                msgEl.innerHTML = `<span class="sender">${data.from}</span>${data.text}`;
+                // حقن آمن للشات الخاص
+                const senderSpan = document.createElement('span'); senderSpan.className = 'sender'; senderSpan.innerText = data.from;
+                msgEl.appendChild(senderSpan); msgEl.appendChild(document.createTextNode(data.text));
                 document.getElementById('dm-body').appendChild(msgEl);
                 document.getElementById('dm-body').scrollTop = document.getElementById('dm-body').scrollHeight;
             } else {
@@ -609,7 +581,6 @@
             }
         });
 
-        // --- Game Logic ---
         socket.on('connect', () => { myId = socket.id; });
         function createRoom() { socket.emit('create_room', { username: currentUser.username, avatar: currentUser.avatar }, (res) => { if(res.ok) { isHost = true; currentRoomCode = res.code; showLobby(res.code, res.players); } }); }
         function joinRoom() {
@@ -626,7 +597,13 @@
             div.innerHTML = '';
             const uniquePlayers = []; const map = new Map();
             for (const item of players) { if(!map.has(item.id)){ map.set(item.id, true); uniquePlayers.push(item); } }
-            uniquePlayers.forEach(p => { div.innerHTML += `<div class="player-item"><img src="${p.avatar}" class="player-avatar"><span>${p.name}</span></div>`; });
+            uniquePlayers.forEach(p => { 
+                // حقن آمن للأسماء
+                const el = document.createElement('div'); el.className = 'player-item';
+                el.innerHTML = `<img src="${p.avatar}" class="player-avatar"><span class="p-name"></span>`;
+                el.querySelector('.p-name').innerText = p.name;
+                div.appendChild(el);
+            });
             if (uniquePlayers.length < 4) { statusDiv.innerHTML = `تحتاج (${4 - uniquePlayers.length}) لاعبين.`; document.getElementById('startBtn').classList.add('hidden'); } 
             else { statusDiv.innerHTML = `العدد مكتمل!`; if(isHost) document.getElementById('startBtn').classList.remove('hidden'); }
         }
@@ -647,7 +624,14 @@
             document.getElementById('action-area').classList.add('hidden');
         });
         socket.on('tick', (data) => { document.getElementById('gameTimer').innerText = data.timeLeft + ' ثانية'; });
-        socket.on('night_result', (data) => { addChatMsg("النظام", data.message); });
+        socket.on('night_result', (data) => { 
+            // إضافة آمنة لرسائل النظام
+            const chatDiv = document.getElementById('chat-messages'); const msgEl = document.createElement('div');
+            msgEl.className = 'chat-message';
+            const s = document.createElement('span'); s.className = 'sender'; s.innerText = "النظام";
+            msgEl.appendChild(s); msgEl.appendChild(document.createTextNode(data.message));
+            chatDiv.appendChild(msgEl); chatDiv.scrollTop = chatDiv.scrollHeight;
+        });
         socket.on('role_assigned', (data) => {
             if(data.role === 'mafia') setTimeout(() => { showActionArea('kill', 'اختر ضحية:'); }, 4000); 
             else if(data.role === 'doctor') setTimeout(() => { showActionArea('save', 'اختر شخصاً لحمايته:'); }, 4000);
@@ -659,22 +643,44 @@
             area.classList.remove('hidden'); prompt.innerText = text; targets.innerHTML = '';
             currentPlayers.forEach(p => {
                 if(p.isAlive && (p.id !== myId || action === 'save')) {
-                    targets.innerHTML += `<div class="target-item" onclick="handleAction('${action}', '${p.id}')"><div style="display:flex;align-items:center;gap:8px;"><img src="${p.avatar}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;"><span>${p.name}</span></div><i class="fa-solid fa-crosshairs" style="color:var(--gold);"></i></div>`;
+                    const div = document.createElement('div'); div.className = 'target-item';
+                    div.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><img src="${p.avatar}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;"><span class="t-name"></span></div><i class="fa-solid fa-crosshairs" style="color:var(--gold);"></i>`;
+                    div.querySelector('.t-name').innerText = p.name;
+                    div.onclick = () => handleAction(action, p.id);
+                    targets.appendChild(div);
                 }
             });
         }
-        function handleAction(action, targetId) { socket.emit('night_action', { action, targetId }); document.getElementById('action-area').classList.add('hidden'); addChatMsg("النظام", "تم تنفيذ الحركة."); }
+        function handleAction(action, targetId) { socket.emit('night_action', { action, targetId }); document.getElementById('action-area').classList.add('hidden'); addSystemMsg("تم تنفيذ الحركة."); }
         socket.on('detective_result', (data) => { showToast(`النتيجة: ${data.targetName} هو ${data.isMafia ? 'مافيا! 🔪' : 'مواطن بريء 🧑‍🌾'}`); });
-        function sendChatMessage() { const input = document.getElementById('chatInput'); const text = input.value.trim(); if(text !== '') { socket.emit('chat_message', { roomCode: currentRoomCode, text: text, senderName: currentUser.displayName }); input.value = ''; } }
-        socket.on('chat_message', (data) => { addChatMsg(data.senderName, data.text, data.senderId === myId); });
-        function addChatMsg(sender, text, isMine = false) {
+        
+        function sendChatMessage() { 
+            const input = document.getElementById('chatInput'); const text = input.value.trim(); 
+            if(text !== '') { socket.emit('chat_message', { roomCode: currentRoomCode, text: text, senderName: currentUser.displayName }); input.value = ''; } 
+        }
+        socket.on('chat_message', (data) => { 
+            // إضافة آمنة للرسائل
             const chatDiv = document.getElementById('chat-messages'); const msgEl = document.createElement('div');
-            msgEl.className = 'chat-message' + (isMine ? ' mine' : '');
-            if(!isMine) msgEl.innerHTML = `<span class="sender">${sender}</span>${text}`; else msgEl.innerText = text;
+            msgEl.className = 'chat-message' + (data.senderId === myId ? ' mine' : '');
+            if(data.senderId !== myId) {
+                const s = document.createElement('span'); s.className = 'sender'; s.innerText = data.senderName;
+                msgEl.appendChild(s); msgEl.appendChild(document.createTextNode(data.text));
+            } else {
+                msgEl.innerText = data.text;
+            }
+            chatDiv.appendChild(msgEl); chatDiv.scrollTop = chatDiv.scrollHeight;
+        });
+        function addSystemMsg(text) {
+            const chatDiv = document.getElementById('chat-messages'); const msgEl = document.createElement('div');
+            msgEl.className = 'chat-message';
+            const s = document.createElement('span'); s.className = 'sender'; s.innerText = "النظام";
+            msgEl.appendChild(s); msgEl.appendChild(document.createTextNode(text));
             chatDiv.appendChild(msgEl); chatDiv.scrollTop = chatDiv.scrollHeight;
         }
+        
         socket.on('player_died', (id) => { if(id === myId) { document.getElementById('dead-overlay').classList.add('active'); document.getElementById('action-area').classList.add('hidden'); } });
         socket.on('game_over', (data) => { showToast("نهاية اللعبة: " + data.message); setTimeout(() => location.reload(), 4000); });
+        
         function showRoleCard(roleKey) {
             const roleData = { mafia: "مافيا", citizen: "مواطن", doctor: "طبيب", detective: "محقق" };
             document.getElementById('reveal-title').innerText = roleData[roleKey];
