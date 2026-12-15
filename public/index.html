@@ -32,7 +32,7 @@
         .tab { flex: 1; text-align: center; padding: 12px; color: var(--text2); cursor: pointer; font-weight: bold; font-size: 16px; }
         .tab.active { color: var(--gold); border-bottom: 3px solid var(--gold); }
         .player-item { background: #222; padding: 10px; margin-bottom: 8px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; border-left: 3px solid var(--gold); }
-        .player-item.disconnected { opacity: 0.5; }
+        .player-item.disconnected { opacity: 0.45; }
         .player-info { display: flex; align-items: center; gap: 10px; }
         .player-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
         .voice-controls { display: flex; gap: 5px; }
@@ -75,4 +75,204 @@
         .role-citizen { background-image: url('/citizen.png'); background-size: 100% 100%; background-position: center; }
         .role-content { position: absolute; bottom: 8%; width: 100%; padding: 0 30px; text-align: center; z-index: 2; }
         .reveal-title { font-size: 32px; font-weight: 900; margin-bottom: 10px; color: var(--gold); text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
-        .
+        .reveal-desc { font-size: 16px; color: #eee; line-height: 1.5; margin-bottom: 20px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+        .flip-btn { background: var(--gold); color: #000; padding: 12px 30px; border-radius: 8px; font-weight: 800; font-size: 16px; border: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); width: auto; margin: 0 auto; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 400; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--card); padding: 25px; border-radius: 12px; width: 90%; max-width: 350px; border: 1px solid var(--gold); text-align: center; max-height: 80vh; overflow-y: auto; }
+        .close-modal { background: var(--primary); color: white; margin-top: 15px; }
+        .dead-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(100,0,0,0.75); z-index: 250; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: 0.5s; backdrop-filter: blur(3px); padding: 20px; text-align: center; }
+        .dead-overlay.active { opacity: 1; pointer-events: auto; }
+        .dead-title { font-size: 80px; color: #ff0000; font-weight: 900; text-shadow: 0 0 30px red; margin-bottom: 20px; }
+        .dead-sub { font-size: 22px; color: #fff; font-weight: bold; background: #000; padding: 15px 25px; border-radius: 20px; border: 1px solid red; margin-bottom: 20px; }
+        .dead-reason { font-size: 16px; color: #ffcccc; margin-bottom: 25px; }
+        .dead-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 280px; }
+        .avatar-upload-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; cursor: pointer; }
+        .avatar-preview { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); margin-bottom: 10px; display: block; background: #222; }
+        .avatar-label { background: #333; color: var(--gold); padding: 10px 20px; border-radius: 25px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; border: 1px solid var(--gold); }
+        .search-result-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #222; margin-bottom: 8px; border-radius: 8px; border-left: 2px solid var(--gold); }
+        .dm-container { position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: #111; z-index: 500; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s ease; }
+        .dm-container.active { transform: translateX(0); }
+        .dm-header { background: var(--card); padding: 15px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid var(--gold); }
+        .dm-body { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .dm-input { padding: 15px; background: #000; display: flex; gap: 8px; }
+        .toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: var(--card); color: var(--text); padding: 15px 30px; border-radius: 8px; border: 1px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,0.8); font-weight: 700; font-size: 16px; transition: bottom 0.4s; z-index: 9999; text-align: center; width: 80%; max-width: 300px; }
+        .toast.show { bottom: 160px; }
+        .toast.error { border-color: #f44336; color: #f44336; }
+        .password-container { position: relative; width: 100%; margin-bottom: 15px; }
+        .password-container input { margin-bottom: 0; padding-right: 40px; }
+        .toggle-password { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--gold); font-size: 18px; cursor: pointer; }
+        .game-mic-btn { position: fixed; bottom: 140px; right: 20px; background: var(--card); color: var(--gold); width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--gold); font-size: 20px; z-index: 200; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .game-mic-btn.active { background: var(--gold); color: #000; }
+        .alive-counter { font-size: 14px; color: #ccc; margin-top: 8px; }
+        .vote-counter { font-size: 14px; color: var(--gold); margin-top: 10px; text-align: center; font-weight: bold; }
+        .reconnect-banner { position: fixed; top: 55px; left: 50%; transform: translateX(-50%); background: rgba(255, 152, 0, 0.95); color: #000; padding: 8px 20px; border-radius: 20px; font-weight: bold; font-size: 14px; z-index: 200; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body class="lang-ar" dir="rtl">
+
+    <div id="toast" class="toast">تنبيه</div>
+    <div id="reconnect-banner" class="reconnect-banner hidden">🔄 جاري إعادة الاتصال...</div>
+
+    <div class="top-bar" id="topBar">
+        <div class="top-bar-left">
+            <button class="icon-btn" onclick="toggleModal('snap-modal')"><i class="fa-brands fa-snapchat"></i></button>
+            <button class="icon-btn" onclick="toggleMute()" id="muteBtn"><i class="fa-solid fa-volume-high"></i></button>
+            <button class="icon-btn" onclick="toggleModal('settings-modal')"><i class="fa-solid fa-gear"></i></button>
+            <button class="icon-btn" onclick="toggleModal('rules-modal')"><i class="fa-solid fa-circle-info"></i></button>
+            <button class="icon-btn" onclick="toggleModal('friends-modal')"><i class="fa-solid fa-user-group"></i></button>
+            <button class="icon-btn" onclick="toggleModal('search-modal')"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <button class="icon-btn hidden" id="homeBtn" onclick="goHome()"><i class="fa-solid fa-house"></i></button>
+        </div>
+        <div class="top-user-info" id="topProfile" onclick="toggleModal('settings-modal')">
+            <span class="top-user-name" id="topUserName">اسمك</span>
+            <img id="topUserAvatar" class="top-user-avatar" src="">
+        </div>
+    </div>
+
+    <div class="container" id="main-container">
+        <img src="/logo.png" class="top-logo" id="main-logo">
+        <div id="auth-screen" style="width: 100%;">
+            <div class="card">
+                <div class="tabs">
+                    <div class="tab active" id="tab-login" onclick="switchAuthTab('login')">دخول</div>
+                    <div class="tab" id="tab-register" onclick="switchAuthTab('register')">حساب جديد</div>
+                </div>
+                <div id="login-form">
+                    <input type="text" id="loginUser" placeholder="اسم المستخدم">
+                    <div class="password-container">
+                        <input type="password" id="loginPass" placeholder="الباسورد">
+                        <i class="fa-solid fa-eye toggle-password" onclick="togglePassword('loginPass', this)"></i>
+                    </div>
+                    <button class="btn-gold" onclick="login()">دخول</button>
+                </div>
+                <div id="register-form" class="hidden">
+                    <label for="avatarUpload" class="avatar-upload-container">
+                        <img id="avatarPreview" class="avatar-preview" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+                        <div class="avatar-label"><i class="fa-solid fa-camera"></i> اختر صورة (اختياري)</div>
+                    </label>
+                    <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
+                    <input type="text" id="regUser" placeholder="اسم المستخدم (إنجليزي وأرقام)">
+                    <div class="password-container">
+                        <input type="password" id="regPass" placeholder="الباسورد">
+                        <i class="fa-solid fa-eye toggle-password" onclick="togglePassword('regPass', this)"></i>
+                    </div>
+                    <button class="btn-gold" onclick="register()">تسجيل</button>
+                </div>
+            </div>
+        </div>
+        <div id="home-screen" class="hidden" style="width: 100%;">
+            <div class="card" style="margin-top: 10px;">
+                <input type="text" id="roomCodeInput" placeholder="كود الغرفة" dir="auto">
+                <button class="btn-red" onclick="joinRoom()">انضمام</button>
+                <button class="btn-gold" onclick="createRoom()" style="margin-bottom: 0;">إنشاء غرفة</button>
+            </div>
+        </div>
+        <div id="lobby-screen" class="hidden" style="width: 100%;">
+            <div class="card">
+                <div style="font-size: 20px; color: var(--text2); margin-bottom: 15px; text-align: center;">كود الغرفة: <span id="roomCode" style="color: var(--gold); font-weight: 800; font-size: 32px; display: block;"></span></div>
+                <div id="players"></div>
+                <div id="player-status" style="text-align:center; color:var(--gold); margin:15px 0; font-weight:bold;"></div>
+                <button id="startBtn" class="btn-gold hidden" onclick="startGame()">ابدأ اللعبة</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-screen" class="hidden" style="width: 100%;">
+        <div class="game-header">
+            <div class="game-phase-title" id="gamePhase">الليل</div>
+            <div class="game-timer" id="gameTimer">45 ثانية</div>
+            <div class="alive-counter" id="aliveCounter">الأحياء: 0</div>
+            <div style="display: flex; gap: 8px; margin-top: 10px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn-gray" onclick="viewMyRole()" style="padding: 8px 12px; font-size: 13px; width: auto;"><i class="fa-solid fa-id-card"></i> دوري</button>
+                <button class="btn-gray" onclick="toggleDM()" style="padding: 8px 12px; font-size: 13px; width: auto;"><i class="fa-solid fa-comments"></i> الخاص</button>
+                <button class="btn-gray hidden" id="mafiaChatBtn" onclick="openMafiaChat()" style="padding: 8px 12px; font-size: 13px; width: auto; background: #b71c1c; color: #fff; border: 1px solid #ff5252;"><i class="fa-solid fa-mask"></i> المافيا</button>
+            </div>
+        </div>
+        <div class="action-area hidden" id="action-area">
+            <div class="action-prompt" id="actionPrompt">اختر شخصاً:</div>
+            <div class="targets-list" id="actionTargets"></div>
+        </div>
+        <div class="action-area hidden" id="voting-area">
+            <div class="action-prompt">صوّت على من تريد طرده:</div>
+            <div class="targets-list" id="votingTargets"></div>
+            <div class="vote-counter" id="voteCounter"></div>
+            <button class="btn-gray" onclick="castVote('skip')" style="margin-top: 10px;"><i class="fa-solid fa-forward"></i> تخطي التصويت</button>
+        </div>
+    </div>
+
+    <div class="dead-overlay" id="dead-overlay">
+        <div class="dead-title">☠️</div>
+        <div class="dead-sub">أنت ميت!</div>
+        <div class="dead-reason" id="deadReason"></div>
+        <div class="dead-actions">
+            <button class="btn-gold" onclick="spectateGame()">متابعة كمتفرج</button>
+            <button class="btn-red" onclick="leaveToHome()">العودة للرئيسية</button>
+        </div>
+    </div>
+
+    <div id="chat-container" class="chat-container hidden">
+        <div id="chat-messages" class="chat-messages"></div>
+        <div class="chat-input-group">
+            <input type="text" id="chatInput" placeholder="اكتب هنا..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+            <button onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <button class="game-mic-btn hidden" id="gameMicBtn" onclick="toggleMyMic()"><i class="fa-solid fa-microphone-slash"></i></button>
+    <audio id="remoteAudio" autoplay></audio>
+
+    <div id="dm-container" class="dm-container">
+        <div class="dm-header">
+            <button class="icon-btn" onclick="toggleDM()" style="color: #fff;"><i class="fa-solid fa-arrow-right"></i></button>
+            <img id="dmAvatar" class="player-avatar" style="width: 40px; height: 40px;">
+            <h3 id="dmName" style="color: var(--gold); margin: 0; font-size: 20px;"></h3>
+        </div>
+        <div id="dm-body" class="dm-body"></div>
+        <div class="dm-input">
+            <input type="text" id="dmInput" placeholder="رسالة خاصة..." onkeypress="if(event.key === 'Enter') sendDM()" style="margin:0; padding:12px; background:#222; border-radius:20px;">
+            <button class="btn-gold" style="margin:0; width:50px; height:50px; border-radius:50%; padding:0;" onclick="sendDM()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div id="mafia-chat-container" class="dm-container" style="background: #1a0000;">
+        <div class="dm-header" style="background: #2a0000; border-bottom-color: #b71c1c;">
+            <button class="icon-btn" onclick="closeMafiaChat()" style="color: #ff5252;"><i class="fa-solid fa-arrow-right"></i></button>
+            <i class="fa-solid fa-mask" style="color: #ff5252; font-size: 22px;"></i>
+            <h3 style="color: #ff5252; margin: 0; font-size: 18px;">شات المافيا (سري)</h3>
+        </div>
+        <div id="mafia-chat-body" class="dm-body" style="background: #1a0000;"></div>
+        <div class="dm-input" style="background: #000;">
+            <input type="text" id="mafiaChatInput" placeholder="رسالة سرية..." onkeypress="if(event.key === 'Enter') sendMafiaMessage()" style="margin:0; padding:12px; background:#222; border-radius:20px; border: 1px solid #ff5252; color:#fff;">
+            <button style="margin:0; width:50px; height:50px; border-radius:50%; padding:0; background:#b71c1c; color:#fff; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="sendMafiaMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div id="role-reveal" class="reveal-overlay">
+        <div class="flip-card" id="flipCard">
+            <div class="card-front">
+                <div class="q-mark">?</div>
+                <h2>تم توزيع الأدوار</h2>
+                <p>اضغط لقلب البطاقة واكتشاف دورك</p>
+                <button class="flip-btn" onclick="flipCard()" style="margin-top:20px;">اكشف دوري</button>
+            </div>
+            <div class="card-back" id="card-back-bg">
+                <div class="role-content">
+                    <div id="reveal-title" class="reveal-title">طبيب</div>
+                    <div id="reveal-desc" class="reveal-desc">أنت المنقذ...</div>
+                    <button class="flip-btn" onclick="closeRoleReveal()">فهمت</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameover-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="gameover-title" style="color: var(--gold); margin-top: 0;"></h2>
+            <p id="gameover-message" style="color: #ccc; font-size: 16px; line-height: 1.6; margin: 15px 0;"></p>
+            <button class="btn-gold" onclick="backToHomeAfterGameOver()">العودة للرئيسية</button>
+        </div>
+    </div>
+
+    <div id="rules-modal" class="modal"><div class="modal-content"><h2 style="color:var(--gold); margin-top:0;">قوانين اللعبة</h2><div style="text-align: right; color: #ccc; font-size: 15px; line-height: 1.8;"><p><strong style="color:#FFC928;">🔪 المافيا:</strong> تختار شخص لقتله في الليل. تفوز لو عددها ساوى أو كبر عدد المواطنين.</p><p><strong style="color:#4CAF50;">🧑‍⚕️ الطبيب:</strong> يختار شخص لحمايته في الليل (يقدر يحمي نفسه).</p><p><strong style="color:#A6A6A6;">🕵️ المحقق:</strong> يختار شخص ليعرف إذا كان مافيا أم لا.</p><p><strong style="color:#FFF;">🧑‍🌾 المواطن:</strong> يصوت في النهار لاكتشاف المافيا وطردها.</p></div><button class="close-modal" onclick="toggleModal('rules-modal')">فهمت</button></div></div>
+    <div id="settings-modal" class="modal"><div class="modal-content"><h2 style="color:var(--gold); margin-top:0;">إعدادات الحساب</h2><label for="settingsAvatarUpload" class="avatar-upload-container"><img id="settingsAvatarPreview" class="avatar-preview" style="width: 80px; height: 80px;"><div class="avatar-label" style="font-size:12px; padding:5px 10px;"><i class="fa-solid fa-camera"></i> تغيير الصورة</div></label><input type="file" id="settingsAvatarUpload" accept="image/*" style="display: none;" onchange="previewSettingsAvatar(event)"><input type="text" id="editDisplayName" placeholder="الاسم الظاهر" style="text-align: center;"><button class="btn-gold" onclick="saveDisplayName()" style="padding: 10px; font-size: 14px;">حفظ الاسم</button><hr style="border-color: #333; margin: 20px 0;"><input type="text" id="editUsername" placeholder="اسم المستخدم" style="text-align: center;"><p style="color:#f44336; font-size:12px; margin-top:-10px;">لا يمكن تغيير اليوزر إلا كل 30 يوم</p><button class="btn-red" onclick="saveUsername()" style="padding: 10px; font-size: 14px; margin-bottom: 20px;">حفظ اليوزر</button><button class="btn-gray" onclick="logout()" style="margin-bottom: 0;">
