@@ -143,7 +143,7 @@ io.on("connection", (socket) => {
         try {
             const user = await User.findOne({ username });
             const code = makeCode();
-            const room = { code, hostId: socket.id, players: [{ id: socket.id, username, name: user.displayName, avatar, role: null, isAlive: true, voiceActive: false }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map() };
+            const room = { code, hostId: socket.id, players: [{ id: socket.id, username, name: user.displayName, avatar, role: null, isAlive: true, voiceActive: false }], state: "lobby", dayCount: 0, timer: null, timeLeft: 0, nightActions: { kill: null, save: null, check: null }, votes: new Map(), mafiaChat: [] };
             rooms.set(code, room);
             socket.join(code); socket.data.roomCode = code;
             cb({ ok: true, code, state: "lobby", players: room.players, hostId: room.hostId });
@@ -176,6 +176,30 @@ io.on("connection", (socket) => {
         }
     });
 
+    // --- شات المافيا السري ---
+    socket.on("mafia_chat_message", ({ text }) => {
+        const room = rooms.get(socket.data.roomCode);
+        if (!room) return;
+        const player = room.players.find(p => p.id === socket.id);
+        if (!player || player.role !== "mafia" || !player.isAlive) return;
+        if (!text || !text.trim()) return;
+        const cleanText = text.trim().replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const msg = { sender: player.name, senderId: socket.id, text: cleanText, ts: Date.now() };
+        if (room.mafiaChat.length > 200) room.mafiaChat.shift();
+        room.mafiaChat.push(msg);
+        room.players.filter(p => p.role === "mafia").forEach(m => {
+            io.to(m.id).emit("mafia_chat_message", msg);
+        });
+    });
+
+    socket.on("mafia_chat_get_history", (cb) => {
+        const room = rooms.get(socket.data.roomCode);
+        if (!room) return cb([]);
+        const player = room.players.find(p => p.id === socket.id);
+        if (!player || player.role !== "mafia") return cb([]);
+        cb(room.mafiaChat || []);
+    });
+
     socket.on("start_game", () => {
         const room = rooms.get(socket.data.roomCode);
         if (!room || room.hostId !== socket.id) return;
@@ -192,6 +216,7 @@ io.on("connection", (socket) => {
         room.state = "night"; room.dayCount = 1;
         room.nightActions = { kill: null, save: null, check: null };
         room.votes.clear();
+        room.mafiaChat = [];
 
         room.players.forEach(p => {
             let teammates = p.role === "mafia" ? room.players.filter(m => m.role === "mafia" && m.id !== p.id).map(m => m.name) : [];
